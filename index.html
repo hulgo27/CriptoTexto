@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Transcriptor de textos: cifra y descifra mensajes con distintos métodos como César, Base64, Morse y más.">
+  <title>CriptoTexto — Transcriptor de textos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="page-bg" aria-hidden="true">
+    <span class="glow glow-a"></span>
+    <span class="glow glow-b"></span>
+    <span class="grid-overlay"></span>
+  </div>
+
+  <div class="app">
+    <header class="site-header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="5" y="10" width="14" height="10" rx="2.2"/>
+            <path d="M8 10V7a4 4 0 1 1 8 0v3"/>
+            <circle cx="12" cy="15" r="1.2" fill="currentColor" stroke="none"/>
+          </svg>
+        </div>
+        <div class="brand-name">
+          <span class="brand-title">Cripto<span class="accent">Texto</span></span>
+          <span class="brand-tag">transcriptor de mensajes</span>
+        </div>
+      </div>
+      <p class="header-note">
+        <span class="dot" aria-hidden="true"></span>
+        Todo se procesa en tu navegador
+      </p>
+    </header>
+
+    <main class="main">
+      <section class="intro">
+        <p class="eyebrow">Cifra · Descifra · Transforma</p>
+        <h1>Convierte texto encriptado a <span class="accent">texto normal</span> (y al revés).</h1>
+        <p class="lede">Elige un método, escribe tu mensaje y obtén el resultado al instante. Soporta César, Base64, Morse, binario y más.</p>
+      </section>
+
+      <div class="workspace">
+        <div class="panel panel-input">
+          <div class="panel-head">
+            <label class="panel-label" for="inputText">
+              <span class="label-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+              </span>
+              <span id="inputLabel">Texto original</span>
+            </label>
+            <div class="panel-meta">
+              <span id="inputCount" class="char-count">0 caracteres</span>
+              <button type="button" class="icon-btn" id="clearBtn" title="Limpiar texto" aria-label="Limpiar texto">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+              </button>
+            </div>
+          </div>
+          <textarea id="inputText" class="text-area" placeholder="Escribe o pega aquí tu texto..." spellcheck="false" autocomplete="off"></textarea>
+        </div>
+
+        <div class="controls-bar">
+          <div class="control-group">
+            <label class="control-label" for="methodSelect">Método</label>
+            <div class="select-wrap">
+              <select id="methodSelect" class="select">
+                <option value="caesar">Cifrado César</option>
+                <option value="vigenere">Cifrado Vigenère</option>
+                <option value="rot13">ROT13</option>
+                <option value="atbash">Atbash</option>
+                <option value="base64">Base64</option>
+                <option value="binary">Binario</option>
+                <option value="hex">Hexadecimal</option>
+                <option value="morse">Código Morse</option>
+                <option value="url">URL (percent-encoding)</option>
+                <option value="reverse">Invertir texto</option>
+              </select>
+              <span class="select-caret" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m6 9 6 6 6-6"/></svg>
+              </span>
+            </div>
+          </div>
+
+          <div class="control-group direction-group">
+            <span class="control-label" id="directionLabel">Dirección</span>
+            <div class="segmented" role="radiogroup" aria-labelledby="directionLabel">
+              <label class="segmented-option">
+                <input type="radio" name="direction" value="encode" checked>
+                <span class="segmented-btn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></svg>
+                  Cifrar
+                </span>
+              </label>
+              <label class="segmented-option">
+                <input type="radio" name="direction" value="decode">
+                <span class="segmented-btn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 7.7-1.5"/></svg>
+                  Descifrar
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <div class="control-group shift-group" id="shiftGroup">
+            <label class="control-label" for="shiftInput">Desplazamiento</label>
+            <div class="shift-control">
+              <button type="button" class="shift-btn" id="shiftDown" aria-label="Reducir desplazamiento">−</button>
+              <input type="number" id="shiftInput" class="shift-input" value="3" min="-25" max="25" aria-label="Valor de desplazamiento">
+              <button type="button" class="shift-btn" id="shiftUp" aria-label="Aumentar desplazamiento">+</button>
+            </div>
+          </div>
+
+          <div class="control-group key-group is-hidden" id="keyGroup">
+            <label class="control-label" for="keyInput">Palabra clave</label>
+            <input type="text" id="keyInput" class="key-input" value="CLAVE" placeholder="Escribe la clave..." autocomplete="off" spellcheck="false" aria-label="Palabra clave para Vigenère">
+          </div>
+
+          <div class="control-group action-group">
+            <button type="button" class="swap-btn" id="swapBtn" title="Usar el resultado como entrada" aria-label="Usar el resultado como entrada">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M7 16V4m0 0L3 8m4-4 4 4M17 8v12m0 0 4-4m-4 4-4-4"/>
+              </svg>
+              <span>Intercambiar</span>
+            </button>
+          </div>
+        </div>
+
+        <p class="method-hint" id="methodHint">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+          <span id="methodHintText">Desplaza cada letra un número fijo de posiciones en el alfabeto.</span>
+        </p>
+
+        <section class="method-info" id="methodInfo" aria-labelledby="methodInfoTitle">
+          <button type="button" class="method-info-toggle" id="methodInfoToggle" aria-expanded="true" aria-controls="methodInfoBody">
+            <div class="method-info-toggle-left">
+              <span class="method-info-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.8 2.8 0 0 1 5.1 1.5c0 1.8-2.6 2.2-2.6 4"/><circle cx="12" cy="17" r="0.7" fill="currentColor" stroke="none"/></svg>
+              </span>
+              <div class="method-info-toggle-text">
+                <span class="method-info-kicker">Guía rápida</span>
+                <span class="method-info-title" id="methodInfoTitle">Cómo funciona: <span id="methodInfoName">Cifrado César</span></span>
+              </div>
+            </div>
+            <span class="method-info-chevron" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m6 9 6 6 6-6"/></svg>
+            </span>
+          </button>
+          <div class="method-info-body" id="methodInfoBody">
+            <p class="method-info-desc" id="methodInfoDesc"></p>
+            <div class="method-info-grid">
+              <div class="method-info-card">
+                <p class="method-info-card-label">Ejemplo</p>
+                <div class="method-info-example">
+                  <div class="example-row">
+                    <span class="example-tag">Entrada</span>
+                    <code class="example-text" id="methodInfoExampleIn"></code>
+                  </div>
+                  <div class="example-arrow" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 5v14m0 0 4-4m-4 4-4-4"/></svg>
+                  </div>
+                  <div class="example-row">
+                    <span class="example-tag example-tag-out">Salida</span>
+                    <code class="example-text" id="methodInfoExampleOut"></code>
+                  </div>
+                </div>
+              </div>
+              <div class="method-info-card">
+                <p class="method-info-card-label">Notas</p>
+                <ul class="method-info-notes" id="methodInfoNotes"></ul>
+              </div>
+            </div>
+            <p class="method-info-tip" id="methodInfoTipWrap">
+              <span class="tip-badge">Consejo</span>
+              <span id="methodInfoTip"></span>
+            </p>
+          </div>
+        </section>
+
+        <div class="panel panel-output">
+          <div class="panel-head">
+            <div class="panel-label">
+              <span class="label-icon label-icon-output" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 12l2 2 4-5"/><rect x="4" y="4" width="16" height="16" rx="3"/></svg>
+              </span>
+              <span id="outputLabel">Resultado</span>
+            </div>
+            <div class="panel-meta">
+              <span id="outputCount" class="char-count">0 caracteres</span>
+              <button type="button" class="icon-btn copy-btn" id="copyBtn" title="Copiar resultado" aria-label="Copiar resultado">
+                <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="9" width="11" height="11" rx="2"/>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                </svg>
+                <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m5 12 4 4 10-9"/>
+                </svg>
+                <span class="copy-text">Copiar</span>
+              </button>
+            </div>
+          </div>
+          <textarea id="outputText" class="text-area text-area-output" placeholder="El resultado aparecerá aquí..." readonly spellcheck="false"></textarea>
+          <p class="status-line" id="statusLine" role="status" aria-live="polite">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="statusText">Listo para transformar.</span>
+          </p>
+        </div>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <p class="footer-left">
+        <span class="footer-brand">CriptoTexto</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span>Hecho para mensajes rápidos y curiosos.</span>
+      </p>
+      <p class="footer-right">Sin servidor, sin rastreo: tu texto no sale de esta página.</p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
