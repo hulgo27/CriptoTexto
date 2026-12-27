@@ -1,0 +1,3760 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Transcriptor de textos: cifra y descifra mensajes con distintos métodos como César, Base64, Morse y más.">
+  <title>CriptoTexto — Transcriptor de textos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+/* ===========================================
+   BASE & TOKENS
+   =========================================== */
+:root {
+  --bg: #F6F8F7;
+  --bg-warm: #F2F6F4;
+  --ink: #1E2B2B;
+  --ink-muted: #5F6F6C;
+  --ink-soft: #7A8A87;
+  --accent: #1F6A5A;
+  --accent-hover: #185447;
+  --accent-pale: #E6F1EE;
+  --accent-line: #C9DDD7;
+  --surface: #FFFFFF;
+  --surface-alt: #FBFCFC;
+  --line: #D9E3E0;
+  --line-light: #E6ECEA;
+  --danger: #B45454;
+  --danger-pale: #FBF0F0;
+  --radius: 14px;
+  --radius-sm: 8px;
+  --radius-xs: 6px;
+  --shadow: 0 1px 2px rgba(30, 43, 43, 0.04), 0 6px 16px rgba(30, 43, 43, 0.03);
+  --shadow-lg: 0 8px 24px rgba(30, 43, 43, 0.06), 0 2px 6px rgba(30, 43, 43, 0.04);
+  --transition: 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+input, select, textarea {
+  font: inherit;
+  color: inherit;
+  margin: 0;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ===========================================
+   AMBIENT BACKGROUND
+   =========================================== */
+.page-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 900px 500px at 10% -5%, #E6F0EC 0%, transparent 70%),
+    radial-gradient(ellipse 700px 500px at 88% 10%, #EDF2EE 0%, transparent 70%),
+    linear-gradient(180deg, var(--bg) 0%, #F3F7F5 100%);
+}
+
+.glow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(1px);
+}
+
+.glow-a {
+  top: 120px;
+  right: 8%;
+  width: 320px;
+  height: 320px;
+  background: radial-gradient(circle at 30% 30%, rgba(31, 106, 90, 0.09), rgba(31, 106, 90, 0.0) 70%);
+}
+
+.glow-b {
+  bottom: 10%;
+  left: 5%;
+  width: 260px;
+  height: 260px;
+  background: radial-gradient(circle at 30% 30%, rgba(31, 106, 90, 0.06), rgba(31, 106, 90, 0.0) 70%);
+}
+
+.grid-overlay {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle at center, #D5E2DD 0.7px, transparent 0.7px);
+  background-size: 28px 28px;
+  opacity: 0.28;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 20%, black 0%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 20%, black 0%, transparent 100%);
+}
+
+/* ===========================================
+   APP LAYOUT
+   =========================================== */
+.app {
+  position: relative;
+  z-index: 1;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 32px 28px 40px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ===========================================
+   HEADER
+   =========================================== */
+.site-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  padding-bottom: 28px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 16px 20px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.site-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  background: rgba(255,255,255,0.7);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  border-radius: 7px;
+  transition: all var(--transition);
+  white-space: nowrap;
+}
+
+.nav-link svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.nav-link:hover {
+  color: var(--ink);
+  background: #F4F8F7;
+}
+
+.nav-link.is-active {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: 0 1px 2px rgba(30,43,43,0.08);
+}
+
+.brand-mark {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  background: var(--accent-pale);
+  color: var(--accent);
+  border: 1px solid var(--accent-line);
+  border-radius: 12px;
+  padding: 10px;
+}
+
+.brand-name {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.brand-title {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+.accent {
+  color: var(--accent);
+}
+
+.brand-tag {
+  font-size: 13px;
+  color: var(--ink-muted);
+  letter-spacing: 0.01em;
+}
+
+.header-note {
+  margin: 6px 0 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--ink-muted);
+  background: rgba(255, 255, 255, 0.7);
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line-light);
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #7FAF9B;
+  box-shadow: 0 0 0 3px rgba(127, 175, 155, 0.18);
+  flex-shrink: 0;
+}
+
+/* ===========================================
+   INTRO / VIEWS
+   =========================================== */
+.main {
+  flex: 1;
+  padding-top: 36px;
+}
+
+.view.is-hidden {
+  display: none !important;
+}
+
+.intro {
+  max-width: 720px;
+  margin-bottom: 32px;
+}
+
+.intro-tool {
+  max-width: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 28px;
+  margin-bottom: 28px;
+}
+
+.intro-copy {
+  max-width: 720px;
+}
+
+.intro-aside {
+  flex-shrink: 0;
+}
+
+.intro-aside-card {
+  min-width: 200px;
+  padding: 18px 20px;
+  background: rgba(255,255,255,0.75);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+
+.intro-aside-label {
+  margin: 0 0 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #6A8F86;
+}
+
+.intro-aside-value {
+  margin: 0;
+  font-size: 32px;
+  line-height: 1;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: -0.02em;
+}
+
+.intro-aside-sub {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink-muted);
+}
+
+.eyebrow {
+  margin: 0 0 14px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.eyebrow::before {
+  content: '';
+  width: 28px;
+  height: 2px;
+  background: #9FC5B8;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.intro h1 {
+  margin: 0 0 16px;
+  font-size: 40px;
+  line-height: 1.18;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.lede {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.75;
+  color: #4E5F5C;
+  max-width: 660px;
+}
+
+/* ===========================================
+   WORKSPACE / PANELS
+   =========================================== */
+.workspace {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.io-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: stretch;
+}
+
+.io-grid .panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.io-grid .text-area {
+  flex: 1;
+  min-height: 260px;
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px 22px 18px;
+  transition: box-shadow var(--transition), border-color var(--transition);
+}
+
+.panel:focus-within {
+  border-color: #B9D2CA;
+  box-shadow: 0 1px 2px rgba(30, 43, 43, 0.04), 0 8px 20px rgba(31, 106, 90, 0.06);
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.panel-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  margin: 0;
+}
+
+.label-icon {
+  width: 28px;
+  height: 28px;
+  padding: 5px;
+  background: #F0F5F3;
+  color: var(--ink-muted);
+  border-radius: 7px;
+  flex-shrink: 0;
+}
+
+.label-icon-output {
+  background: var(--accent-pale);
+  color: var(--accent);
+}
+
+.panel-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.char-count {
+  font-size: 12px;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  color: var(--ink-muted);
+  border: 1px solid transparent;
+  transition: all var(--transition);
+  white-space: nowrap;
+}
+
+.icon-btn:hover {
+  color: var(--ink);
+  background: #F5F8F7;
+  border-color: var(--line-light);
+}
+
+.icon-btn:active {
+  transform: translateY(1px);
+}
+
+.icon-btn svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+#clearBtn {
+  padding: 6px;
+  width: 34px;
+}
+
+.text-area {
+  display: block;
+  width: 100%;
+  min-height: 180px;
+  padding: 16px 18px;
+  font-family: 'JetBrains Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--ink);
+  background: var(--surface-alt);
+  border: 1px solid #DCE6E3;
+  border-radius: 10px;
+  resize: vertical;
+  transition: border-color var(--transition), background-color var(--transition), box-shadow var(--transition);
+}
+
+.text-area::placeholder {
+  color: #96A5A1;
+}
+
+.text-area:hover {
+  border-color: #BFCFCC;
+}
+
+.text-area:focus {
+  outline: none;
+  border-color: #8FB5A8;
+  background: #FFFFFF;
+  box-shadow: 0 0 0 3px rgba(31, 106, 90, 0.06);
+}
+
+.text-area-output {
+  background: #F7FAF9;
+  min-height: 170px;
+}
+
+/* ===========================================
+   CONTROLS BAR
+   =========================================== */
+.controls-bar {
+  display: flex;
+  align-items: flex-end;
+  gap: 20px 24px;
+  padding: 20px 22px;
+  background: #FBFDFC;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  flex-wrap: wrap;
+}
+
+.control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.control-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  letter-spacing: 0.01em;
+}
+
+.select-wrap {
+  position: relative;
+  min-width: 240px;
+}
+
+.select {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 42px 10px 14px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid #CBD8D4;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.select:hover {
+  border-color: #9FB5AE;
+}
+
+.select:focus {
+  outline: none;
+  border-color: #8FB5A8;
+  box-shadow: 0 0 0 3px rgba(31, 106, 90, 0.06);
+}
+
+.select-caret {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  color: var(--ink-muted);
+  pointer-events: none;
+}
+
+/* Segmented control */
+.segmented {
+  display: inline-flex;
+  padding: 4px;
+  background: #EDF2F0;
+  border: 1px solid #D7E3DF;
+  border-radius: 10px;
+  gap: 4px;
+}
+
+.segmented-option {
+  position: relative;
+  margin: 0;
+  cursor: pointer;
+}
+
+.segmented-option input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.segmented-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  border-radius: 7px;
+  transition: all var(--transition);
+  user-select: none;
+}
+
+.segmented-btn svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.segmented-option:hover .segmented-btn {
+  color: var(--ink);
+}
+
+.segmented-option input:checked + .segmented-btn {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: 0 1px 2px rgba(30, 43, 43, 0.08);
+}
+
+.segmented-option input:focus-visible + .segmented-btn {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Shift control */
+.shift-group {
+  min-width: 160px;
+}
+
+.shift-group.is-hidden {
+  display: none;
+}
+
+/* Key control (Vigenere) */
+.key-group {
+  min-width: 220px;
+  flex: 1 1 220px;
+  max-width: 320px;
+}
+
+.key-group.is-hidden {
+  display: none;
+}
+
+.key-input {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid #CBD8D4;
+  border-radius: 10px;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.key-input::placeholder {
+  color: #96A5A1;
+}
+
+.key-input:hover {
+  border-color: #9FB5AE;
+}
+
+.key-input:focus {
+  outline: none;
+  border-color: #8FB5A8;
+  box-shadow: 0 0 0 3px rgba(31, 106, 90, 0.06);
+}
+
+.shift-control {
+  display: inline-flex;
+  align-items: stretch;
+  border: 1px solid #CBD8D4;
+  border-radius: 10px;
+  background: var(--surface);
+  overflow: hidden;
+  height: 46px;
+}
+
+.shift-btn {
+  width: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  color: var(--ink-muted);
+  background: #F7FAF9;
+  transition: all var(--transition);
+  flex-shrink: 0;
+}
+
+.shift-btn:hover {
+  background: #EEF4F2;
+  color: var(--accent);
+}
+
+.shift-btn:active {
+  background: #E6EFEC;
+}
+
+.shift-input {
+  width: 64px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  border: none;
+  border-left: 1px solid #DCE6E3;
+  border-right: 1px solid #DCE6E3;
+  background: var(--surface);
+  color: var(--ink);
+  padding: 0 4px;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.shift-input::-webkit-outer-spin-button,
+.shift-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.shift-input:focus {
+  outline: none;
+  background: #FAFCFC;
+}
+
+/* Swap / action */
+.action-group {
+  margin-left: auto;
+}
+
+.swap-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 10px 20px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-pale);
+  border: 1px solid #C6DAD4;
+  border-radius: 10px;
+  transition: all var(--transition);
+  white-space: nowrap;
+}
+
+.swap-btn:hover {
+  background: #DCEDEA;
+  border-color: #AFC9C1;
+}
+
+.swap-btn:active {
+  transform: translateY(1px);
+}
+
+.swap-btn svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+/* ===========================================
+   METHOD HINT
+   =========================================== */
+.method-hint {
+  margin: -4px 2px 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--ink-muted);
+}
+
+.method-hint > svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  margin-top: 3px;
+  color: #7FA99D;
+}
+
+.hint-link {
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px solid #BBD5CD;
+  padding-bottom: 1px;
+  white-space: nowrap;
+  transition: all var(--transition);
+  flex-shrink: 0;
+}
+
+.hint-link:hover {
+  color: var(--accent-hover);
+  border-bottom-color: #7FA99D;
+}
+
+/* ===========================================
+   METHOD INFO / GUIDE
+   =========================================== */
+.method-info {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.method-info-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 22px;
+  text-align: left;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: background-color var(--transition);
+}
+
+.method-info-toggle:hover {
+  background: #FAFCFB;
+}
+
+.method-info-toggle-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  min-width: 0;
+}
+
+.method-info-icon {
+  width: 36px;
+  height: 36px;
+  padding: 8px;
+  border-radius: 10px;
+  background: var(--accent-pale);
+  color: var(--accent);
+  border: 1px solid var(--accent-line);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.method-info-toggle-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.method-info-kicker {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #6A8F86;
+}
+
+.method-info-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.method-info-title span {
+  color: var(--accent);
+}
+
+.method-info-chevron {
+  width: 20px;
+  height: 20px;
+  color: var(--ink-muted);
+  flex-shrink: 0;
+  transition: transform var(--transition);
+  margin-top: 4px;
+}
+
+.method-info.is-collapsed .method-info-chevron {
+  transform: rotate(-90deg);
+}
+
+.method-info-body {
+  padding: 0 22px 22px 72px;
+  border-top: 1px solid var(--line-light);
+  margin-top: 0;
+}
+
+.method-info.is-collapsed .method-info-toggle {
+  padding-bottom: 18px;
+}
+
+.method-info.is-collapsed .method-info-body {
+  display: none;
+}
+
+.method-info-desc {
+  margin: 18px 0 0;
+  font-size: 15px;
+  line-height: 1.8;
+  color: #4C5E5B;
+  max-width: 860px;
+}
+
+.method-info-grid {
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 18px;
+}
+
+.method-info-card {
+  background: #F8FAFA;
+  border: 1px solid #E3EBE9;
+  border-radius: 10px;
+  padding: 18px 18px 16px;
+  min-width: 0;
+}
+
+.method-info-card-label {
+  margin: 0 0 14px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #607270;
+}
+
+.method-info-example {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.example-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+
+.example-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 62px;
+  padding: 5px 8px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #5E6F6C;
+  background: #EEF2F1;
+  border: 1px solid #DEE7E4;
+  border-radius: 5px;
+  flex-shrink: 0;
+}
+
+.example-tag-out {
+  color: var(--accent);
+  background: var(--accent-pale);
+  border-color: #D3E5DF;
+}
+
+.example-text {
+  font-family: 'JetBrains Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.75;
+  color: var(--ink);
+  word-break: break-word;
+  white-space: pre-wrap;
+  padding-top: 2px;
+  min-width: 0;
+}
+
+.example-arrow {
+  width: 18px;
+  height: 18px;
+  color: #8AA7A0;
+  margin-left: 22px;
+  flex-shrink: 0;
+}
+
+.method-info-notes {
+  margin: 0;
+  padding-left: 18px;
+  color: #4F615E;
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+.method-info-notes li + li {
+  margin-top: 8px;
+}
+
+.method-info-tip {
+  margin: 18px 0 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 13px;
+  line-height: 1.75;
+  color: #55706A;
+  padding: 14px 16px;
+  background: #F3F8F6;
+  border: 1px solid #DCEAE6;
+  border-radius: 8px;
+}
+
+.method-info-tip.is-hidden {
+  display: none;
+}
+
+.tip-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+  background: #E7F2EE;
+  border: 1px solid #CFE2DB;
+  border-radius: 5px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* ===========================================
+   OUTPUT PANEL EXTRAS
+   =========================================== */
+.copy-btn {
+  padding: 7px 14px;
+  background: #F6FAF9;
+  border: 1px solid #D5E3DF;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+  min-width: 96px;
+}
+
+.copy-btn:hover {
+  background: var(--accent-pale);
+  border-color: #BBD3CC;
+  color: var(--accent-hover);
+}
+
+.copy-btn .icon-check {
+  display: none;
+  color: #2E7D66;
+}
+
+.copy-btn.is-copied {
+  background: #EAF5F1;
+  border-color: #B9D9CD;
+  color: #25735D;
+}
+
+.copy-btn.is-copied .icon-copy {
+  display: none;
+}
+
+.copy-btn.is-copied .icon-check {
+  display: block;
+}
+
+.status-line {
+  margin: 14px 2px 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #68807A;
+  min-height: 20px;
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #9CB8AE;
+  flex-shrink: 0;
+  margin-top: 7px;
+  transition: background-color var(--transition);
+}
+
+.status-line.is-error {
+  color: #A44E4E;
+}
+
+.status-line.is-error .status-dot {
+  background: #D08A8A;
+}
+
+.status-line.is-ok .status-dot {
+  background: #6BAA93;
+}
+
+/* ===========================================
+   FOOTER
+   =========================================== */
+.site-footer {
+  margin-top: 36px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px 24px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.footer-left {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.footer-brand {
+  font-weight: 700;
+  color: #3E4E4C;
+}
+
+.footer-sep {
+  color: #A8B8B4;
+}
+
+.footer-right {
+  margin: 0;
+  color: #6A7A77;
+}
+
+
+/* ===========================================
+   METHODS GUIDE PAGE
+   =========================================== */
+.methods-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.methods-toolbar-count {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-muted);
+}
+
+.methods-toolbar-count span {
+  font-weight: 700;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.ghost-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent);
+  background: transparent;
+  border: 1px solid #C6DAD4;
+  border-radius: 10px;
+  transition: all var(--transition);
+}
+
+.ghost-btn:hover {
+  background: var(--accent-pale);
+  border-color: #AFC9C1;
+}
+
+.ghost-btn svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.methods-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.method-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 22px 22px 20px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  transition: box-shadow var(--transition), border-color var(--transition), transform var(--transition);
+}
+
+.method-card.is-highlighted {
+  border-color: #B9D2CA;
+  box-shadow: 0 0 0 3px rgba(31, 106, 90, 0.06), 0 8px 20px rgba(31, 106, 90, 0.06);
+}
+
+.method-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.method-card-title-wrap {
+  min-width: 0;
+}
+
+.method-card-index {
+  display: inline-block;
+  margin-bottom: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #7A9490;
+  font-variant-numeric: tabular-nums;
+}
+
+.method-card-title {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.3;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+
+.method-card-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 10px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #5F746F;
+  background: #F3F7F6;
+  border: 1px solid #DFE8E5;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.method-card-badge.is-key {
+  color: var(--accent);
+  background: var(--accent-pale);
+  border-color: #CFE2DB;
+}
+
+.method-card-desc {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.8;
+  color: #4C5E5B;
+}
+
+.method-card-example {
+  margin-top: 18px;
+  padding: 16px;
+  background: #F8FAFA;
+  border: 1px solid #E3EBE9;
+  border-radius: 10px;
+}
+
+.method-card .example-row {
+  align-items: flex-start;
+}
+
+.method-card-notes {
+  margin: 16px 0 0;
+  padding-left: 18px;
+  font-size: 13px;
+  line-height: 1.75;
+  color: #566967;
+}
+
+.method-card-notes li + li {
+  margin-top: 6px;
+}
+
+.method-card-footer {
+  margin-top: auto;
+  padding-top: 16px;
+}
+
+.method-card-use {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  margin-left: -12px;
+  transition: all var(--transition);
+}
+
+.method-card-use:hover {
+  background: var(--accent-pale);
+  border-color: #D5E6E1;
+}
+
+.method-card-use svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 1120px) {
+  .io-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .io-grid .text-area {
+    min-height: 200px;
+  }
+  .intro-aside {
+    display: none;
+  }
+}
+
+@media (max-width: 980px) {
+  .methods-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 900px) {
+  .header-right {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+@media (max-width: 680px) {
+  .site-nav {
+    width: 100%;
+  }
+  .nav-link {
+    flex: 1;
+    justify-content: center;
+    padding: 8px 10px;
+  }
+  .header-right {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .header-note {
+    width: 100%;
+    justify-content: center;
+  }
+  .method-hint {
+    flex-wrap: wrap;
+  }
+  .hint-link {
+    margin-left: 26px;
+  }
+  .methods-toolbar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .ghost-btn {
+    width: 100%;
+    justify-content: center;
+  }
+  .method-card {
+    padding: 18px 16px;
+  }
+  .method-card-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+}
+/* ===========================================
+   RESPONSIVE
+   =========================================== */
+@media (max-width: 1120px) {
+  .intro h1 {
+    font-size: 36px;
+  }
+}
+
+@media (max-width: 900px) {
+  .app {
+    padding: 28px 22px 32px;
+  }
+
+  .site-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .header-note {
+    margin-top: 0;
+  }
+
+  .intro h1 {
+    font-size: 32px;
+  }
+
+  .controls-bar {
+    gap: 18px;
+  }
+
+  .select-wrap {
+    min-width: 200px;
+  }
+
+  .action-group {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .swap-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .method-info-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .method-info-body {
+    padding-left: 22px;
+  }
+}
+
+@media (max-width: 680px) {
+  .app {
+    padding: 22px 16px 28px;
+  }
+
+  .main {
+    padding-top: 28px;
+  }
+
+  .intro {
+    margin-bottom: 26px;
+  }
+
+  .intro h1 {
+    font-size: 28px;
+    line-height: 1.22;
+  }
+
+  .lede {
+    font-size: 16px;
+    line-height: 1.7;
+  }
+
+  .panel {
+    padding: 16px 16px 14px;
+  }
+
+  .text-area {
+    min-height: 160px;
+    padding: 14px;
+  }
+
+  .controls-bar {
+    padding: 16px;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .control-group {
+    width: 100%;
+  }
+
+  .select-wrap {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .segmented {
+    display: flex;
+    width: 100%;
+  }
+
+  .segmented-option {
+    flex: 1;
+  }
+
+  .segmented-btn {
+    justify-content: center;
+    width: 100%;
+  }
+
+  .shift-control {
+    width: 100%;
+  }
+
+  .shift-input {
+    flex: 1;
+    width: auto;
+  }
+
+  .shift-btn {
+    width: 52px;
+  }
+
+  .panel-head {
+    gap: 10px;
+  }
+
+  .site-footer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 480px) {
+  .brand-mark {
+    width: 40px;
+    height: 40px;
+    padding: 9px;
+  }
+
+  .brand-title {
+    font-size: 20px;
+  }
+
+  .intro h1 {
+    font-size: 25px;
+  }
+
+  .eyebrow {
+    font-size: 11px;
+  }
+
+  .header-note {
+    font-size: 12px;
+    padding: 7px 12px;
+  }
+
+  .copy-text {
+    display: none;
+  }
+
+  .copy-btn {
+    min-width: 42px;
+    padding: 7px 10px;
+    justify-content: center;
+  }
+
+  .panel-meta {
+    gap: 10px;
+  }
+
+  .char-count {
+    font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.detect-card.is-high .detect-output {
+  background: #FFFFFF;
+  border-color: #C6E0D6;
+  color: #173F36;
+}
+
+/* ===========================================
+   HINT ACTIONS
+   =========================================== */
+.hint-actions {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+/* ===========================================
+   AUTO DETECT VIEW
+   =========================================== */
+.detect-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.detect-input-panel {
+  position: sticky;
+  top: 20px;
+}
+
+.detect-input-panel .text-area {
+  min-height: 190px;
+}
+
+.detect-options {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.detect-option-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.detect-run-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 10px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #FFFFFF;
+  background: var(--accent);
+  border: 1px solid var(--accent-hover);
+  border-radius: 10px;
+  transition: all var(--transition);
+}
+
+.detect-run-btn:hover {
+  background: var(--accent-hover);
+}
+
+.detect-run-btn:active {
+  transform: translateY(1px);
+}
+
+.detect-run-btn svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.detect-progress {
+  margin: 14px 2px 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #68807A;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.detect-progress::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #9CB8AE;
+  flex-shrink: 0;
+}
+
+.detect-results-wrap {
+  min-width: 0;
+}
+
+.detect-results-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.detect-results-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.detect-results-count {
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.detect-results {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.detect-empty,
+.detect-note {
+  background: var(--surface);
+  border: 1px dashed #C9D9D4;
+  border-radius: var(--radius);
+  padding: 28px 24px;
+  text-align: center;
+  color: var(--ink-muted);
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+.detect-empty svg {
+  width: 34px;
+  height: 34px;
+  margin: 0 auto 12px;
+  color: #8FB5A8;
+}
+
+.detect-empty strong {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--ink);
+  font-size: 15px;
+}
+
+.detect-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 18px 20px 16px;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+@keyframes detectReveal {
+  from { opacity: 0; transform: translateY(9px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.detect-results.is-revealing .detect-card {
+  animation: detectReveal 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.detect-card.is-high {
+  border-color: #9FC8BA;
+  border-left: 4px solid var(--accent);
+  background: linear-gradient(180deg, #F3FAF7 0%, #FFFFFF 42%);
+}
+
+.detect-card.is-top.is-high {
+  box-shadow: 0 0 0 3px rgba(31, 106, 90, 0.07), 0 8px 22px rgba(31, 106, 90, 0.08);
+}
+
+.detect-best-banner {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: -4px 0 12px;
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #FFFFFF;
+  background: var(--accent);
+  border-radius: 6px;
+}
+
+.detect-best-banner svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+}
+
+.detect-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.detect-card-method {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.detect-card-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.detect-card-chain {
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.detect-confidence {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.detect-confidence.is-high {
+  color: #FFFFFF;
+  background: #2C816D;
+  border: 1px solid #256E5D;
+  box-shadow: 0 1px 3px rgba(31, 106, 90, 0.18);
+}
+
+.detect-confidence svg {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+}
+
+.detect-confidence.is-medium {
+  color: #786A32;
+  background: #F8F4E6;
+  border: 1px solid #E7DFC4;
+}
+
+.detect-confidence.is-low {
+  color: #667471;
+  background: #F2F6F5;
+  border: 1px solid #E0E9E6;
+}
+
+.detect-output {
+  margin: 0;
+  padding: 14px 16px;
+  font-family: 'JetBrains Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--ink);
+  background: #F7FAF9;
+  border: 1px solid #E2ECE9;
+  border-radius: 9px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.detect-card-actions {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.detect-card-score {
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.detect-card-btns {
+  display: inline-flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.detect-small-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-pale);
+  border: 1px solid #D1E3DD;
+  border-radius: 8px;
+  transition: all var(--transition);
+}
+
+.detect-small-btn:hover {
+  background: #D9EBE5;
+  border-color: #B4D1C8;
+}
+
+.detect-small-btn svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 1120px) {
+  .detect-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .detect-input-panel {
+    position: static;
+  }
+}
+
+@media (max-width: 680px) {
+  .hint-actions {
+    margin-left: 26px;
+    gap: 12px;
+  }
+  .detect-card {
+    padding: 16px;
+  }
+}
+  </style>
+</head>
+<body>
+  <div class="page-bg" aria-hidden="true">
+    <span class="glow glow-a"></span>
+    <span class="glow glow-b"></span>
+    <span class="grid-overlay"></span>
+  </div>
+
+  <div class="app">
+    <header class="site-header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="5" y="10" width="14" height="10" rx="2.2"/>
+            <path d="M8 10V7a4 4 0 1 1 8 0v3"/>
+            <circle cx="12" cy="15" r="1.2" fill="currentColor" stroke="none"/>
+          </svg>
+        </div>
+        <div class="brand-name">
+          <span class="brand-title">Cripto<span class="accent">Texto</span></span>
+          <span class="brand-tag">transcriptor de mensajes</span>
+        </div>
+      </div>
+      <div class="header-right">
+        <nav class="site-nav" aria-label="Navegación principal">
+          <button type="button" class="nav-link is-active" data-view="tool" aria-current="page">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h7"/></svg>
+            <span>Transcriptor</span>
+          </button>
+          <button type="button" class="nav-link" data-view="detect">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <span>Detectar</span>
+          </button>
+          <button type="button" class="nav-link" data-view="methods">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.8 2.8 0 0 1 5.1 1.5c0 1.8-2.6 2.2-2.6 4"/><circle cx="12" cy="17" r="0.7" fill="currentColor" stroke="none"/></svg>
+            <span>Cómo funcionan</span>
+          </button>
+        </nav>
+        <p class="header-note">
+          <span class="dot" aria-hidden="true"></span>
+          <span class="header-note-text">Local en tu navegador</span>
+        </p>
+      </div>
+    </header>
+
+    <main class="main">
+      <!-- VIEW: TRANSLATOR -->
+      <div class="view view-tool" id="view-tool">
+        <section class="intro intro-tool">
+          <div class="intro-copy">
+            <p class="eyebrow">Cifra · Descifra · Transforma</p>
+            <h1>Convierte texto encriptado a <span class="accent">texto normal</span>.</h1>
+            <p class="lede">Elige un método, escribe tu mensaje y obtén el resultado al instante. Todo ocurre en tu navegador.</p>
+          </div>
+          <div class="intro-aside" aria-hidden="true">
+            <div class="intro-aside-card">
+              <p class="intro-aside-label">Métodos disponibles</p>
+              <p class="intro-aside-value">10</p>
+              <p class="intro-aside-sub">de César a Vigenère, Morse y más</p>
+            </div>
+          </div>
+        </section>
+
+        <div class="workspace">
+          <div class="controls-bar">
+            <div class="control-group control-group-method">
+              <label class="control-label" for="methodSelect">Método</label>
+              <div class="select-wrap">
+                <select id="methodSelect" class="select">
+                  <option value="caesar">Cifrado César</option>
+                  <option value="vigenere">Cifrado Vigenère</option>
+                  <option value="rot13">ROT13</option>
+                  <option value="atbash">Atbash</option>
+                  <option value="base64">Base64</option>
+                  <option value="binary">Binario</option>
+                  <option value="hex">Hexadecimal</option>
+                  <option value="morse">Código Morse</option>
+                  <option value="url">URL (percent-encoding)</option>
+                  <option value="reverse">Invertir texto</option>
+                </select>
+                <span class="select-caret" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m6 9 6 6 6-6"/></svg>
+                </span>
+              </div>
+            </div>
+
+            <div class="control-group direction-group">
+              <span class="control-label" id="directionLabel">Dirección</span>
+              <div class="segmented" role="radiogroup" aria-labelledby="directionLabel">
+                <label class="segmented-option">
+                  <input type="radio" name="direction" value="encode" checked>
+                  <span class="segmented-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></svg>
+                    Cifrar
+                  </span>
+                </label>
+                <label class="segmented-option">
+                  <input type="radio" name="direction" value="decode">
+                  <span class="segmented-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 7.7-1.5"/></svg>
+                    Descifrar
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <div class="control-group shift-group" id="shiftGroup">
+              <label class="control-label" for="shiftInput">Desplazamiento</label>
+              <div class="shift-control">
+                <button type="button" class="shift-btn" id="shiftDown" aria-label="Reducir desplazamiento">−</button>
+                <input type="number" id="shiftInput" class="shift-input" value="3" min="-25" max="25" aria-label="Valor de desplazamiento">
+                <button type="button" class="shift-btn" id="shiftUp" aria-label="Aumentar desplazamiento">+</button>
+              </div>
+            </div>
+
+            <div class="control-group key-group is-hidden" id="keyGroup">
+              <label class="control-label" for="keyInput">Palabra clave</label>
+              <input type="text" id="keyInput" class="key-input" value="CLAVE" placeholder="Escribe la clave..." autocomplete="off" spellcheck="false" aria-label="Palabra clave para Vigenère">
+            </div>
+
+            <div class="control-group action-group">
+              <button type="button" class="swap-btn" id="swapBtn" title="Usar el resultado como entrada" aria-label="Usar el resultado como entrada">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M7 16V4m0 0L3 8m4-4 4 4M17 8v12m0 0 4-4m-4 4-4-4"/>
+                </svg>
+                <span>Intercambiar</span>
+              </button>
+            </div>
+          </div>
+
+          <p class="method-hint" id="methodHint">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+            <span id="methodHintText">Desplaza cada letra un número fijo de posiciones en el alfabeto.</span>
+            <span class="hint-actions">
+              <button type="button" class="hint-link" id="openDetectBtn">No sé el método</button>
+              <button type="button" class="hint-link" id="openMethodGuideBtn">Ver cómo funciona</button>
+            </span>
+          </p>
+
+          <div class="io-grid">
+            <div class="panel panel-input">
+              <div class="panel-head">
+                <label class="panel-label" for="inputText">
+                  <span class="label-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+                  </span>
+                  <span id="inputLabel">Texto original</span>
+                </label>
+                <div class="panel-meta">
+                  <span id="inputCount" class="char-count">0 caracteres</span>
+                  <button type="button" class="icon-btn" id="clearBtn" title="Limpiar texto" aria-label="Limpiar texto">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                  </button>
+                </div>
+              </div>
+              <textarea id="inputText" class="text-area" placeholder="Escribe o pega aquí tu texto..." spellcheck="false" autocomplete="off"></textarea>
+            </div>
+
+            <div class="panel panel-output">
+              <div class="panel-head">
+                <div class="panel-label">
+                  <span class="label-icon label-icon-output" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 12l2 2 4-5"/><rect x="4" y="4" width="16" height="16" rx="3"/></svg>
+                  </span>
+                  <span id="outputLabel">Resultado</span>
+                </div>
+                <div class="panel-meta">
+                  <span id="outputCount" class="char-count">0 caracteres</span>
+                  <button type="button" class="icon-btn copy-btn" id="copyBtn" title="Copiar resultado" aria-label="Copiar resultado">
+                    <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="9" y="9" width="11" height="11" rx="2"/>
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                    </svg>
+                    <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="m5 12 4 4 10-9"/>
+                    </svg>
+                    <span class="copy-text">Copiar</span>
+                  </button>
+                </div>
+              </div>
+              <textarea id="outputText" class="text-area text-area-output" placeholder="El resultado aparecerá aquí..." readonly spellcheck="false"></textarea>
+              <p class="status-line" id="statusLine" role="status" aria-live="polite">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span id="statusText">Listo para transformar.</span>
+              </p>
+            </div>
+          </div>
+
+          <section class="method-info is-collapsed" id="methodInfo" aria-labelledby="methodInfoTitle">
+            <button type="button" class="method-info-toggle" id="methodInfoToggle" aria-expanded="false" aria-controls="methodInfoBody">
+              <div class="method-info-toggle-left">
+                <span class="method-info-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.8 2.8 0 0 1 5.1 1.5c0 1.8-2.6 2.2-2.6 4"/><circle cx="12" cy="17" r="0.7" fill="currentColor" stroke="none"/></svg>
+                </span>
+                <div class="method-info-toggle-text">
+                  <span class="method-info-kicker">Guía rápida</span>
+                  <span class="method-info-title" id="methodInfoTitle">Cómo funciona: <span id="methodInfoName">Cifrado César</span></span>
+                </div>
+              </div>
+              <span class="method-info-chevron" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m6 9 6 6 6-6"/></svg>
+              </span>
+            </button>
+            <div class="method-info-body" id="methodInfoBody">
+              <p class="method-info-desc" id="methodInfoDesc"></p>
+              <div class="method-info-grid">
+                <div class="method-info-card">
+                  <p class="method-info-card-label">Ejemplo</p>
+                  <div class="method-info-example">
+                    <div class="example-row">
+                      <span class="example-tag">Entrada</span>
+                      <code class="example-text" id="methodInfoExampleIn"></code>
+                    </div>
+                    <div class="example-arrow" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 5v14m0 0 4-4m-4 4-4-4"/></svg>
+                    </div>
+                    <div class="example-row">
+                      <span class="example-tag example-tag-out">Salida</span>
+                      <code class="example-text" id="methodInfoExampleOut"></code>
+                    </div>
+                  </div>
+                </div>
+                <div class="method-info-card">
+                  <p class="method-info-card-label">Notas</p>
+                  <ul class="method-info-notes" id="methodInfoNotes"></ul>
+                </div>
+              </div>
+              <p class="method-info-tip" id="methodInfoTipWrap">
+                <span class="tip-badge">Consejo</span>
+                <span id="methodInfoTip"></span>
+              </p>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- VIEW: METHODS GUIDE -->
+      <div class="view view-methods is-hidden" id="view-methods">
+        <section class="intro">
+          <p class="eyebrow">Guía de métodos</p>
+          <h1>Cómo funciona cada <span class="accent">método</span>.</h1>
+          <p class="lede">Una explicación sencilla de cada transformación disponible en el transcriptor, con ejemplos y notas prácticas.</p>
+        </section>
+
+        <div class="methods-toolbar">
+          <p class="methods-toolbar-count"><span id="methodsCount">10</span> métodos disponibles</p>
+          <button type="button" class="ghost-btn" id="backToToolBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 7 5 12l5 5M5 12h14"/></svg>
+            <span>Volver al transcriptor</span>
+          </button>
+        </div>
+
+        <div class="methods-grid" id="methodsGrid">
+          <!-- Rendered by app.js -->
+        </div>
+      </div>
+
+      <!-- VIEW: AUTO DETECT -->
+      <div class="view view-detect is-hidden" id="view-detect">
+        <section class="intro">
+          <p class="eyebrow">Modo detective</p>
+          <h1>No sabes cómo está <span class="accent">cifrado</span>?</h1>
+          <p class="lede">Pega el texto y probaremos automáticamente distintos métodos y desplazamientos para encontrar el mensaje original. También funciona con combinaciones (por ejemplo, Base64 + César).</p>
+        </section>
+
+        <div class="detect-layout">
+          <div class="panel detect-input-panel">
+            <div class="panel-head">
+              <label class="panel-label" for="detectInput">
+                <span class="label-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                </span>
+                <span>Texto misterioso</span>
+              </label>
+              <div class="panel-meta">
+                <span id="detectCount" class="char-count">0 caracteres</span>
+                <button type="button" class="icon-btn" id="detectClearBtn" title="Limpiar texto" aria-label="Limpiar texto">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                </button>
+              </div>
+            </div>
+            <textarea id="detectInput" class="text-area" placeholder="Pega aquí el texto cifrado: Krod, hvwh hv xq phqvdmh vhfuhwr., SG9sYSBtdW5kby, ..." spellcheck="false" autocomplete="off"></textarea>
+
+            <div class="detect-options">
+              <div class="detect-option-field">
+                <label class="control-label" for="detectKeyInput">Clave opcional (para Vigenère / XOR)</label>
+                <input type="text" id="detectKeyInput" class="key-input" placeholder="Ej.: CLAVE (déjalo vacío para no probar clave)" autocomplete="off" spellcheck="false">
+              </div>
+              <button type="button" class="detect-run-btn" id="detectRunBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                <span>Analizar texto</span>
+              </button>
+            </div>
+            <p class="detect-progress" id="detectProgress" role="status" aria-live="polite">Pulsa «Analizar texto» cuando termines de escribir o pegar el mensaje.</p>
+          </div>
+
+          <div class="detect-results-wrap">
+            <div class="detect-results-head">
+              <h2 class="detect-results-title">Posibles resultados</h2>
+              <span class="detect-results-count" id="detectResultsCount"></span>
+            </div>
+            <div class="detect-results" id="detectResults"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <p class="footer-left">
+        <span class="footer-brand">CriptoTexto</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span>Hecho por Hugo Asensio Maciá</span>
+      </p>
+      <p class="footer-right">Sin servidor, sin rastreo: tu texto no sale de esta página.</p>
+    </footer>
+  </div>
+
+  <script>
+/**
+ * CriptoTexto - client-side text transcription/encoding tool.
+ * All processing happens locally in the browser.
+ */
+(() => {
+  'use strict';
+
+  // -----------------------------
+  // DOM
+  // -----------------------------
+  const inputText = document.getElementById('inputText');
+  const outputText = document.getElementById('outputText');
+  const methodSelect = document.getElementById('methodSelect');
+  const shiftGroup = document.getElementById('shiftGroup');
+  const shiftInput = document.getElementById('shiftInput');
+  const shiftDown = document.getElementById('shiftDown');
+  const shiftUp = document.getElementById('shiftUp');
+  const keyGroup = document.getElementById('keyGroup');
+  const keyInput = document.getElementById('keyInput');
+  const swapBtn = document.getElementById('swapBtn');
+  const copyBtn = document.getElementById('copyBtn');
+  const clearBtn = document.getElementById('clearBtn');
+  const inputCount = document.getElementById('inputCount');
+  const outputCount = document.getElementById('outputCount');
+  const inputLabel = document.getElementById('inputLabel');
+  const outputLabel = document.getElementById('outputLabel');
+  const methodHintText = document.getElementById('methodHintText');
+  const statusLine = document.getElementById('statusLine');
+  const statusText = document.getElementById('statusText');
+  const directionInputs = Array.from(document.querySelectorAll('input[name="direction"]'));
+  const methodInfo = document.getElementById('methodInfo');
+  const methodInfoToggle = document.getElementById('methodInfoToggle');
+  const methodInfoName = document.getElementById('methodInfoName');
+  const methodInfoDesc = document.getElementById('methodInfoDesc');
+  const methodInfoExampleIn = document.getElementById('methodInfoExampleIn');
+  const methodInfoExampleOut = document.getElementById('methodInfoExampleOut');
+  const methodInfoNotes = document.getElementById('methodInfoNotes');
+  const methodInfoTipWrap = document.getElementById('methodInfoTipWrap');
+  const methodInfoTip = document.getElementById('methodInfoTip');
+  const openMethodGuideBtn = document.getElementById('openMethodGuideBtn');
+  const viewTool = document.getElementById('view-tool');
+  const viewMethods = document.getElementById('view-methods');
+  const methodsGrid = document.getElementById('methodsGrid');
+  const methodsCount = document.getElementById('methodsCount');
+  const backToToolBtn = document.getElementById('backToToolBtn');
+  const navLinks = Array.from(document.querySelectorAll('.nav-link[data-view]'));
+  const openDetectBtn = document.getElementById('openDetectBtn');
+  const viewDetect = document.getElementById('view-detect');
+  const detectInput = document.getElementById('detectInput');
+  const detectKeyInput = document.getElementById('detectKeyInput');
+  const detectRunBtn = document.getElementById('detectRunBtn');
+  const detectClearBtn = document.getElementById('detectClearBtn');
+  const detectCount = document.getElementById('detectCount');
+  const detectProgress = document.getElementById('detectProgress');
+  const detectResults = document.getElementById('detectResults');
+  const detectResultsCount = document.getElementById('detectResultsCount');
+  const detectResultsWrap = document.querySelector('.detect-results-wrap');
+
+  // -----------------------------
+  // Method metadata
+  // -----------------------------
+  const METHODS = {
+    caesar: {
+      name: 'Cifrado César',
+      hint: 'Desplaza cada letra un número fijo de posiciones en el alfabeto. Los números y símbolos no cambian.',
+      description: 'El cifrado César desplaza cada letra del alfabeto un número fijo de posiciones. Por ejemplo, con un desplazamiento de 3, la A se convierte en D, la B en E y así sucesivamente. Al llegar al final del alfabeto, vuelve a empezar. Para descifrar, se aplica el mismo desplazamiento en sentido contrario.',
+      exampleIn: 'HOLA',
+      exampleOut: 'KROD',
+      notes: [
+        'Solo cambia las letras (A-Z). Números, espacios y signos se mantienen igual.',
+        'Respeta mayúsculas y minúsculas.',
+        'El desplazamiento puede ir de -25 a 25.'
+      ],
+      tip: 'Usa "Intercambiar" para pasar el resultado como entrada y probar el descifrado al instante.',
+      supportsDirection: true,
+      usesShift: true,
+      usesKey: false,
+      encodeLabel: 'Cifrar',
+      decodeLabel: 'Descifrar',
+      inputEncode: 'Texto original',
+      outputEncode: 'Texto cifrado',
+      inputDecode: 'Texto cifrado',
+      outputDecode: 'Texto descifrado'
+    },
+    vigenere: {
+      name: 'Cifrado Vigenère',
+      hint: 'Cifra usando una palabra clave: cada letra de la clave indica cuánto se desplaza cada letra del mensaje.',
+      description: 'El cifrado Vigenère es una mejora del César que usa una palabra clave en lugar de un solo número. Cada letra de la clave indica un desplazamiento (A = 0, B = 1, C = 2...). La clave se repite a lo largo del mensaje. Para descifrar, se resta el desplazamiento de la clave en vez de sumarlo.',
+      exampleIn: 'HOLA  (clave: CLAVE)',
+      exampleOut: 'JZLV',
+      notes: [
+        'Debes introducir una palabra clave (solo se usan sus letras).',
+        'La clave se repite automáticamente para cubrir todo el texto.',
+        'Los números, espacios y símbolos no cambian y no consumen letras de la clave.'
+      ],
+      tip: 'Usa una clave fácil de recordar. La misma clave sirve para cifrar y para descifrar (cambiando la dirección).',
+      supportsDirection: true,
+      usesShift: false,
+      usesKey: true,
+      encodeLabel: 'Cifrar',
+      decodeLabel: 'Descifrar',
+      inputEncode: 'Texto original',
+      outputEncode: 'Texto cifrado',
+      inputDecode: 'Texto cifrado',
+      outputDecode: 'Texto descifrado'
+    },
+    rot13: {
+      name: 'ROT13',
+      hint: 'Un caso especial de César que desplaza 13 posiciones. Aplicarlo dos veces devuelve el texto original.',
+      description: 'ROT13 es una variante del cifrado César con un desplazamiento fijo de 13 posiciones. Como el alfabeto tiene 26 letras, aplicar ROT13 una vez cifra el texto y aplicarlo una segunda vez lo devuelve a su forma original.',
+      exampleIn: 'HOLA MUNDO',
+      exampleOut: 'UBYN ZHAQB',
+      notes: [
+        'El desplazamiento es siempre 13 (no se puede cambiar).',
+        'Cifrar y descifrar hacen exactamente lo mismo.',
+        'Solo afecta a las letras; lo demás queda igual.'
+      ],
+      tip: 'Es útil para ocultar spoilers o respuestas de forma rápida, sin una clave secreta.',
+      supportsDirection: true,
+      usesShift: false,
+      encodeLabel: 'Cifrar',
+      decodeLabel: 'Descifrar',
+      inputEncode: 'Texto original',
+      outputEncode: 'Texto ROT13',
+      inputDecode: 'Texto ROT13',
+      outputDecode: 'Texto original'
+    },
+    atbash: {
+      name: 'Atbash',
+      hint: 'Sustituye cada letra por su opuesta en el alfabeto (A ↔ Z, B ↔ Y). Es simétrico: cifrar y descifrar es lo mismo.',
+      description: 'Atbash es un cifrado por sustitución que reemplaza cada letra por su equivalente en el alfabeto invertido: la A se convierte en Z, la B en Y, la C en X, y así hasta el final. Es un método muy antiguo y simétrico.',
+      exampleIn: 'HOLA',
+      exampleOut: 'SLOZ',
+      notes: [
+        'Es simétrico: aplicar la misma operación descifra el mensaje.',
+        'No necesita clave ni desplazamiento.',
+        'Solo transforma letras; números y símbolos no cambian.'
+      ],
+      tip: 'Si ves un texto que parece "reflejado" letra a letra, prueba Atbash.',
+      supportsDirection: true,
+      usesShift: false,
+      encodeLabel: 'Cifrar',
+      decodeLabel: 'Descifrar',
+      inputEncode: 'Texto original',
+      outputEncode: 'Texto transformado',
+      inputDecode: 'Texto transformado',
+      outputDecode: 'Texto original'
+    },
+    base64: {
+      name: 'Base64',
+      hint: 'Codifica el texto en Base64 (compatible con UTF-8). Útil para transportar datos como texto seguro.',
+      description: 'Base64 es un esquema de codificación que convierte datos (incluido texto) en una cadena formada por letras, números, "+" y "/". No es un cifrado de seguridad, sino una forma de representar datos para transportarlos con seguridad en sistemas que solo manejan texto.',
+      exampleIn: 'Hola',
+      exampleOut: 'SG9sYQ==',
+      notes: [
+        'No es un cifrado seguro: cualquiera puede decodificarlo.',
+        'Esta herramienta lo hace compatible con acentos y caracteres UTF-8.',
+        'El resultado suele terminar en "=" o "==" como relleno.'
+      ],
+      tip: 'Es común en correos, APIs y datos incrustados (por ejemplo, imágenes en línea).',
+      supportsDirection: true,
+      usesShift: false,
+      encodeLabel: 'Codificar',
+      decodeLabel: 'Decodificar',
+      inputEncode: 'Texto original',
+      outputEncode: 'Texto en Base64',
+      inputDecode: 'Texto en Base64',
+      outputDecode: 'Texto decodificado'
+    },
+    binary: {
+      name: 'Binario',
+      hint: 'Convierte cada carácter a su representación binaria de 8 bits (UTF-8). Para descifrar, separa los bytes con espacios.',
+      description: 'La representación binaria muestra cada carácter como una secuencia de bits (0 y 1). En esta herramienta, cada byte se escribe en 8 bits y los bytes se separan con espacios, lo que hace fácil ver y copiar el resultado.',
+      exampleIn: 'Hi',
+      exampleOut: '01001000 01101001',
+      notes: [
+        'Cada byte se representa con 8 dígitos binarios.',
+        'Para descifrar, puedes pegar los bytes separados por espacios.',
+        'Los caracteres con acento o emojis usan varios bytes (UTF-8).'
+      ],
+      tip: 'Si pegas una cadena continua de 0 y 1, su longitud debe ser múltiplo de 8.',
+      supportsDirection: true,
+      usesShift: false,
+      encodeLabel: 'Codificar',
+      decodeLabel: 'Decodificar',
+      inputEncode: 'Texto original',
+      outputEncode: 'Texto en binario',
+      inputDecode: 'Texto en binario',
+      outputDecode: 'Texto decodificado'
+    },
+    hex: {
+      name: 'Hexadecimal',
+      hint: 'Convierte cada byte del texto a su valor hexadecimal. Para descifrar, acepta espacios, saltos de línea o bloques continuos.',
+      description: 'El sistema hexadecimal representa valores usando 16 símbolos (0-9 y a-f). Cada byte del texto se convierte en dos dígitos hexadecimales. Es muy usado en programación para ver datos en bruto de forma compacta.',
+      exampleIn: 'Hola',
+      exampleOut: '48 6f 6c 61',
+      notes: [
+        'Cada byte se convierte en dos caracteres hexadecimales.',
+        'Al descifrar se aceptan espacios, comas o texto continuo.',
+        'No distingue mayúsculas/minúsculas en la entrada hex.'
+      ],
+      tip: 'Es más compacto que el binario y muy común para representar colores, bytes y hashes.',
+      supportsDirection: true,
+      usesShift: false,
+      encodeLabel: 'Codificar',
+      decodeLabel: 'Decodificar',
+      inputEncode: 'Texto original',
+      outputEncode: 'Texto en hexadecimal',
+      inputDecode: 'Texto en hexadecimal',
+      outputDecode: 'Texto decodificado'
+    },
+    morse: {
+      name: 'Código Morse',
+      hint: 'Convierte letras y números a puntos y rayas. Separa letras con espacios y palabras con " / ". Los acentos se aproximan a su letra base.',
+      description: 'El código Morse representa letras y números mediante combinaciones de puntos (.) y rayas (-). En esta herramienta, las letras se separan con un espacio y las palabras con " / ", siguiendo una convención legible.',
+      exampleIn: 'SOS',
+      exampleOut: '... --- ...',
+      notes: [
+        'Las letras se separan con espacios y las palabras con " / ".',
+        'Al codificar, los acentos se aproximan a su letra base (á → A).',
+        'Al descifrar, el resultado se muestra en minúsculas por legibilidad.'
+      ],
+      tip: 'Para decodificar, respeta los espacios entre letras y usa " / " entre palabras.',
+      supportsDirection: true,
+      usesShift: false,
+      encodeLabel: 'Codificar',
+      decodeLabel: 'Decodificar',
+      inputEncode: 'Texto original',
+      outputEncode: 'Código Morse',
+      inputDecode: 'Código Morse',
+      outputDecode: 'Texto decodificado'
+    },
+    url: {
+      name: 'URL (percent-encoding)',
+      hint: 'Codifica caracteres especiales para usarlos en URLs (por ejemplo, espacios en %20). Útil para enlaces y parámetros.',
+      description: 'La codificación URL (o percent-encoding) convierte caracteres especiales en secuencias que empiezan por "%", seguidas de un código hexadecimal. Esto permite incluir texto de forma segura dentro de enlaces y parámetros.',
+      exampleIn: 'Hola mundo?',
+      exampleOut: 'Hola%20mundo%3F',
+      notes: [
+        'Los espacios se convierten en %20.',
+        'Es reversible: puedes decodificar una URL para leerla mejor.',
+        'Muy útil para query strings y parámetros de enlaces.'
+      ],
+      tip: 'Si una URL se ve "rara" o llena de %XX, pégala aquí y usa "Decodificar".',
+      supportsDirection: true,
+      usesShift: false,
+      encodeLabel: 'Codificar',
+      decodeLabel: 'Decodificar',
+      inputEncode: 'Texto original',
+      outputEncode: 'Texto codificado para URL',
+      inputDecode: 'Texto codificado para URL',
+      outputDecode: 'Texto decodificado'
+    },
+    reverse: {
+      name: 'Invertir texto',
+      hint: 'Invierte el orden de los caracteres. Aplicarlo dos veces devuelve el texto original.',
+      description: 'Este método invierte el orden de los caracteres del texto: el primero pasa a ser el último, y viceversa. Es una transformación simple y simétrica, útil para juegos, pruebas rápidas o efectos curiosos.',
+      exampleIn: 'Hola mundo',
+      exampleOut: 'odnum aloH',
+      notes: [
+        'Es simétrico: invertir dos veces devuelve el texto original.',
+        'Funciona con letras, números, espacios y símbolos.',
+        'Invierte por caracteres (code points), por lo que también maneja emojis.'
+      ],
+      tip: 'Combínalo con otro método (usando "Intercambiar") para hacer una transformación en dos pasos.',
+      supportsDirection: true,
+      usesShift: false,
+      encodeLabel: 'Invertir',
+      decodeLabel: 'Invertir',
+      inputEncode: 'Texto original',
+      outputEncode: 'Texto invertido',
+      inputDecode: 'Texto invertido',
+      outputDecode: 'Texto original'
+    }
+  };
+
+  // -----------------------------
+  // Morse tables
+  // -----------------------------
+  const MORSE_MAP = {
+    'A': '.-',    'B': '-...',  'C': '-.-.',  'D': '-..',   'E': '.',
+    'F': '..-.',  'G': '--.',   'H': '....',  'I': '..',    'J': '.---',
+    'K': '-.-',   'L': '.-..',  'M': '--',    'N': '-.',    'O': '---',
+    'P': '.--.',  'Q': '--.-',  'R': '.-.',   'S': '...',   'T': '-',
+    'U': '..-',   'V': '...-',  'W': '.--',   'X': '-..-',  'Y': '-.--',
+    'Z': '--..',
+    '0': '-----', '1': '.----', '2': '..---', '3': '...--', '4': '....-',
+    '5': '.....', '6': '-....', '7': '--...', '8': '---..', '9': '----.',
+    '.': '.-.-.-', ',': '--..--', '?': '..--..', "'": '.----.', '!': '-.-.--',
+    '/': '-..-.',  '(': '-.--.',  ')': '-.--.-', '&': '.-...',  ':': '---...',
+    ';': '-.-.-.', '=': '-...-',  '+': '.-.-.',  '-': '-....-', '_': '..--.-',
+    '"': '.-..-.', '$': '...-..-', '@': '.--.-.', '¿': '..-.-',  '¡': '--...-'
+  };
+
+  const REVERSE_MORSE = Object.create(null);
+  for (const key of Object.keys(MORSE_MAP)) {
+    REVERSE_MORSE[MORSE_MAP[key]] = key;
+  }
+
+  // -----------------------------
+  // Utilities
+  // -----------------------------
+  function getDirection() {
+    const checked = directionInputs.find((i) => i.checked);
+    return checked ? checked.value : 'encode';
+  }
+
+  function setDirection(value) {
+    directionInputs.forEach((i) => { i.checked = i.value === value; });
+  }
+
+  function getMethod() {
+    return METHODS[methodSelect.value] ? methodSelect.value : 'caesar';
+  }
+
+  function getShift() {
+    const raw = parseInt(shiftInput.value, 10);
+    if (Number.isNaN(raw)) return 0;
+    return Math.max(-25, Math.min(25, raw));
+  }
+
+  function normalizeShiftForDirection(shift, direction) {
+    // For display/logic we apply the sign based on direction.
+    // Encode uses shift as-is, decode uses inverse.
+    return direction === 'decode' ? -shift : shift;
+  }
+
+  function mod(n, m) {
+    return ((n % m) + m) % m;
+  }
+
+  function countChars(str) {
+    // Count Unicode code points for a more honest count.
+    return Array.from(str).length;
+  }
+
+  function pluralize(n, singular, plural) {
+    return n === 1 ? singular : plural;
+  }
+
+  function updateCounts() {
+    const inLen = countChars(inputText.value);
+    const outLen = countChars(outputText.value);
+    inputCount.textContent = inLen + ' ' + pluralize(inLen, 'carácter', 'caracteres');
+    outputCount.textContent = outLen + ' ' + pluralize(outLen, 'carácter', 'caracteres');
+  }
+
+  function setStatus(message, type) {
+    statusText.textContent = message;
+    statusLine.classList.remove('is-error', 'is-ok');
+    if (type === 'error') statusLine.classList.add('is-error');
+    if (type === 'ok') statusLine.classList.add('is-ok');
+  }
+
+  function bytesToBinary(bytes) {
+    const parts = [];
+    for (let i = 0; i < bytes.length; i++) {
+      parts.push(bytes[i].toString(2).padStart(8, '0'));
+    }
+    return parts.join(' ');
+  }
+
+  function bytesToHex(bytes) {
+    const parts = [];
+    for (let i = 0; i < bytes.length; i++) {
+      parts.push(bytes[i].toString(16).padStart(2, '0'));
+    }
+    return parts.join(' ');
+  }
+
+  function hexToBytes(hex) {
+    const clean = hex.trim().replace(/0x/gi, '').replace(/[\s,;:]/g, '');
+    if (clean.length === 0) return new Uint8Array(0);
+    if (!/^[0-9a-fA-F]+$/.test(clean)) {
+      throw new Error('El texto contiene caracteres no válidos para hexadecimal.');
+    }
+    if (clean.length % 2 !== 0) {
+      throw new Error('El hexadecimal debe tener un número par de dígitos.');
+    }
+    const bytes = new Uint8Array(clean.length / 2);
+    for (let i = 0; i < clean.length; i += 2) {
+      bytes[i / 2] = parseInt(clean.slice(i, i + 2), 16);
+    }
+    return bytes;
+  }
+
+  function binaryToBytes(bin) {
+    const clean = bin.trim();
+    if (clean.length === 0) return new Uint8Array(0);
+
+    // Accept space-separated bytes or a continuous stream of 0/1.
+    let tokens;
+    if (/[\s,;:]/.test(clean)) {
+      tokens = clean.split(/[\s,;:]+/).filter(Boolean);
+    } else {
+      if (!/^[01]+$/.test(clean)) {
+        throw new Error('El texto contiene caracteres no válidos para binario.');
+      }
+      if (clean.length % 8 !== 0) {
+        throw new Error('La cadena binaria debe tener múltiplos de 8 bits (o separar los bytes con espacios).');
+      }
+      tokens = clean.match(/.{8}/g) || [];
+    }
+
+    const bytes = new Uint8Array(tokens.length);
+    for (let i = 0; i < tokens.length; i++) {
+      const token = tokens[i];
+      if (!/^[01]+$/.test(token)) {
+        throw new Error('El binario solo puede contener 0, 1 y separadores.');
+      }
+      if (token.length !== 8) {
+        throw new Error('Cada byte binario debe tener exactamente 8 bits: "' + token + '".');
+      }
+      bytes[i] = parseInt(token, 2);
+    }
+    return bytes;
+  }
+
+  function encodeBase64(text) {
+    const bytes = new TextEncoder().encode(text);
+    let binary = '';
+    const chunk = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunk) {
+      binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(binary);
+  }
+
+  function decodeBase64(text) {
+    const clean = text.trim().replace(/\s+/g, '');
+    if (clean.length === 0) return '';
+    // Validate base64 characters
+    if (!/^[A-Za-z0-9+/]*={0,2}$/.test(clean) || clean.length % 4 === 1) {
+      throw new Error('El texto no parece un Base64 válido.');
+    }
+    let binary;
+    try {
+      binary = atob(clean);
+    } catch (e) {
+      throw new Error('No se pudo decodificar el Base64. Revisa que el texto sea válido.');
+    }
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    try {
+      return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+    } catch (e) {
+      // Fallback: decode permissively if it's not strict UTF-8.
+      return new TextDecoder('utf-8').decode(bytes);
+    }
+  }
+
+  function stripDiacritics(str) {
+    if (typeof str.normalize === 'function') {
+      return str.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
+    return str;
+  }
+
+  // -----------------------------
+  // Transforms
+  // -----------------------------
+  function transformCaesar(text, shift) {
+    return text.replace(/[A-Za-z]/g, (ch) => {
+      const base = ch >= 'a' && ch <= 'z' ? 97 : 65;
+      const code = ch.charCodeAt(0) - base;
+      return String.fromCharCode(mod(code + shift, 26) + base);
+    });
+  }
+
+  function normalizeKey(key) {
+    return stripDiacritics(key).replace(/[^A-Za-z]/g, '').toUpperCase();
+  }
+
+  function transformVigenere(text, key, direction) {
+    const cleanKey = normalizeKey(key);
+    if (!cleanKey) {
+      throw new Error('Introduce una palabra clave (solo letras) para usar Vigenère.');
+    }
+
+    let keyIndex = 0;
+    const keyLen = cleanKey.length;
+
+    return text.replace(/[A-Za-z]/g, (ch) => {
+      const isLower = ch >= 'a' && ch <= 'z';
+      const base = isLower ? 97 : 65;
+      const textCode = ch.charCodeAt(0) - base;
+      const keyCode = cleanKey.charCodeAt(keyIndex % keyLen) - 65;
+      keyIndex += 1;
+
+      const shift = direction === 'decode' ? -keyCode : keyCode;
+      return String.fromCharCode(mod(textCode + shift, 26) + base);
+    });
+  }
+
+  function transformAtbash(text) {
+    return text.replace(/[A-Za-z]/g, (ch) => {
+      if (ch >= 'a' && ch <= 'z') {
+        return String.fromCharCode(122 - (ch.charCodeAt(0) - 97));
+      }
+      return String.fromCharCode(90 - (ch.charCodeAt(0) - 65));
+    });
+  }
+
+  function transformBinaryEncode(text) {
+    const bytes = new TextEncoder().encode(text);
+    return bytesToBinary(bytes);
+  }
+
+  function transformBinaryDecode(text) {
+    const bytes = binaryToBytes(text);
+    return new TextDecoder('utf-8').decode(bytes);
+  }
+
+  function transformHexEncode(text) {
+    const bytes = new TextEncoder().encode(text);
+    return bytesToHex(bytes);
+  }
+
+  function transformHexDecode(text) {
+    const bytes = hexToBytes(text);
+    return new TextDecoder('utf-8').decode(bytes);
+  }
+
+  function transformMorseEncode(text) {
+    // Normalize to decompose accents, then map base letters. Keep unknown chars as-is when reasonable.
+    const normalized = stripDiacritics(text).toUpperCase();
+    const words = normalized.split(/\s+/);
+    const encodedWords = [];
+
+    for (const word of words) {
+      if (!word) continue;
+      const letters = [];
+      for (const ch of Array.from(word)) {
+        if (MORSE_MAP[ch]) {
+          letters.push(MORSE_MAP[ch]);
+        } else if (ch.trim() === '') {
+          // skip
+        } else {
+          // Keep unknown character as a visible token so info isn't silently lost.
+          letters.push(ch);
+        }
+      }
+      if (letters.length > 0) encodedWords.push(letters.join(' '));
+    }
+
+    return encodedWords.join(' / ');
+  }
+
+  function transformMorseDecode(text) {
+    const clean = text.trim();
+    if (clean.length === 0) return '';
+
+    // Support "/" as word separator. Also accept newlines as word breaks.
+    const wordTokens = clean
+      .replace(/\r\n/g, '\n')
+      .split(/\s*\/\s*|\n{2,}/);
+
+    // If no explicit word separator found but there are multiple spaces/newlines, try to be helpful.
+    // We'll treat 3+ spaces as a word break too.
+    let words;
+    if (wordTokens.length === 1) {
+      words = clean.split(/\s{3,}|\n/);
+    } else {
+      words = wordTokens;
+    }
+
+    const decodedWords = [];
+    for (const word of words) {
+      const tokens = word.trim().split(/\s+/).filter(Boolean);
+      if (tokens.length === 0) continue;
+      let decoded = '';
+      for (const token of tokens) {
+        if (REVERSE_MORSE[token]) {
+          decoded += REVERSE_MORSE[token];
+        } else if (token === '/') {
+          // ignore stray separator
+        } else {
+          // Unknown token: keep it visible so the user can spot the issue.
+          decoded += '�';
+        }
+      }
+      decodedWords.push(decoded);
+    }
+
+    // Preserve simple case: Morse is case-insensitive; return lowercase for readability.
+    return decodedWords.join(' ').toLowerCase();
+  }
+
+  function transformUrlEncode(text) {
+    return encodeURIComponent(text);
+  }
+
+  function transformUrlDecode(text) {
+    try {
+      return decodeURIComponent(text.replace(/\+/g, '%20'));
+    } catch (e) {
+      throw new Error('No se pudo decodificar la URL. Revisa que la codificación sea válida.');
+    }
+  }
+
+  function transformReverse(text) {
+    // Reverse by user-perceived characters (code points) to behave better with emoji.
+    return Array.from(text).reverse().join('');
+  }  // -----------------------------
+  // Main dispatcher
+  // -----------------------------
+  function runTransform() {
+    const method = getMethod();
+    const direction = getDirection();
+    const source = inputText.value;
+
+    if (source.length === 0) {
+      outputText.value = '';
+      setStatus('Listo para transformar.', null);
+      updateCounts();
+      return;
+    }
+
+    try {
+      let result = '';
+      switch (method) {
+        case 'caesar': {
+          const shift = normalizeShiftForDirection(getShift(), direction);
+          result = transformCaesar(source, shift);
+          break;
+        }
+        case 'vigenere':
+          result = transformVigenere(source, keyInput.value, direction);
+          break;
+        case 'rot13':
+          result = transformCaesar(source, 13);
+          break;
+        case 'atbash':
+          result = transformAtbash(source);
+          break;
+        case 'base64':
+          result = direction === 'encode' ? encodeBase64(source) : decodeBase64(source);
+          break;
+        case 'binary':
+          result = direction === 'encode' ? transformBinaryEncode(source) : transformBinaryDecode(source);
+          break;
+        case 'hex':
+          result = direction === 'encode' ? transformHexEncode(source) : transformHexDecode(source);
+          break;
+        case 'morse':
+          result = direction === 'encode' ? transformMorseEncode(source) : transformMorseDecode(source);
+          break;
+        case 'url':
+          result = direction === 'encode' ? transformUrlEncode(source) : transformUrlDecode(source);
+          break;
+        case 'reverse':
+          result = transformReverse(source);
+          break;
+        default:
+          result = source;
+      }
+
+      outputText.value = result;
+      setStatus('Transformación aplicada correctamente.', 'ok');
+    } catch (err) {
+      outputText.value = '';
+      const message = err && err.message ? err.message : 'No se pudo transformar el texto.';
+      setStatus(message, 'error');
+    }
+
+    updateCounts();
+  }
+
+  // -----------------------------
+  // UI sync
+  // -----------------------------
+  function updateMethodUI() {
+    const methodKey = getMethod();
+    const method = METHODS[methodKey];
+    const direction = getDirection();
+
+    // Hint
+    methodHintText.textContent = method.hint;
+
+    // Method info section
+    if (methodInfoName) methodInfoName.textContent = method.name;
+    if (methodInfoDesc) methodInfoDesc.textContent = method.description || method.hint;
+    if (methodInfoExampleIn) methodInfoExampleIn.textContent = method.exampleIn || '';
+    if (methodInfoExampleOut) methodInfoExampleOut.textContent = method.exampleOut || '';
+    if (methodInfoNotes) {
+      methodInfoNotes.innerHTML = '';
+      const notes = method.notes || [];
+      for (const note of notes) {
+        const li = document.createElement('li');
+        li.textContent = note;
+        methodInfoNotes.appendChild(li);
+      }
+    }
+    if (methodInfoTipWrap && methodInfoTip) {
+      if (method.tip) {
+        methodInfoTip.textContent = method.tip;
+        methodInfoTipWrap.classList.remove('is-hidden');
+      } else {
+        methodInfoTip.textContent = '';
+        methodInfoTipWrap.classList.add('is-hidden');
+      }
+    }
+
+    // Shift visibility
+    if (method.usesShift) {
+      shiftGroup.classList.remove('is-hidden');
+    } else {
+      shiftGroup.classList.add('is-hidden');
+    }
+
+    // Key visibility (Vigenère)
+    if (method.usesKey) {
+      keyGroup.classList.remove('is-hidden');
+    } else {
+      keyGroup.classList.add('is-hidden');
+    }
+
+    // Direction labels
+    const encodeBtn = directionInputs.find((i) => i.value === 'encode');
+    const decodeBtn = directionInputs.find((i) => i.value === 'decode');
+    if (encodeBtn) {
+      const label = encodeBtn.parentElement.querySelector('.segmented-btn');
+      // Update text node but keep the SVG
+      const svg = label.querySelector('svg');
+      label.textContent = '';
+      if (svg) label.appendChild(svg);
+      label.appendChild(document.createTextNode(' ' + method.encodeLabel));
+    }
+    if (decodeBtn) {
+      const label = decodeBtn.parentElement.querySelector('.segmented-btn');
+      const svg = label.querySelector('svg');
+      label.textContent = '';
+      if (svg) label.appendChild(svg);
+      label.appendChild(document.createTextNode(' ' + method.decodeLabel));
+    }
+
+    // Panel labels
+    if (direction === 'encode') {
+      inputLabel.textContent = method.inputEncode;
+      outputLabel.textContent = method.outputEncode;
+      inputText.placeholder = 'Escribe o pega aquí tu texto...';
+    } else {
+      inputLabel.textContent = method.inputDecode;
+      outputLabel.textContent = method.outputDecode;
+      inputText.placeholder = 'Pega aquí el texto que quieres descifrar...';
+    }
+  }
+
+  function handleMethodChange() {
+    // For symmetric methods (atbash/reverse/rot13) direction doesn't really matter much,
+    // but we keep the control for clarity and consistency.
+    updateMethodUI();
+    runTransform();
+  }
+
+  function handleDirectionChange() {
+    updateMethodUI();
+    runTransform();
+  }
+
+  // -----------------------------
+  // Auto-detect engine
+  // -----------------------------
+  const SPANISH_FREQ = {
+    a: 11.5, b: 2.2, c: 4.0, d: 5.0, e: 13.7, f: 1.5, g: 1.7, h: 0.7, i: 6.2,
+    j: 0.5, k: 0.1, l: 5.0, m: 3.1, n: 7.1, o: 9.7, p: 2.9, q: 0.2, r: 5.9,
+    s: 7.9, t: 4.6, u: 3.9, v: 1.1, w: 0.01, x: 0.1, y: 1.3, z: 0.5
+  };
+
+  const COMMON_WORDS = new Set([
+    'de','la','el','que','en','y','los','las','un','una','es','por','con','para',
+    'no','se','su','al','lo','como','mas','pero','sus','del','hay','desde','todo',
+    'esta','este','hola','mundo','mensaje','texto','secreto','clave','cifrado',
+    'gracias','buenos','dias','bien','estoy','soy','muy','sin','sobre','entre',
+    'cuando','donde','porque','tambien','despues','puede','puedo','hacer','estar',
+    'ser','tener','quiero','necesito','amigo','buenas','tardes','noches','adios',
+    'mi','tu','nuestro','vosotros','ellos','ellas','nosotros','otro','otra','todo',
+    'todos','puedes','sabe','sabes','ver','dar','ir','venir','decir','tiempo','dia',
+    'ana','juan','pedro','maria','pablo','luis','casa','agua','sol','luna','hoy'
+  ]);
+
+  function scorePlausibility(text) {
+    if (!text || !text.trim()) return -1e9;
+    let bad = 0;
+    for (const ch of text) {
+      const code = ch.charCodeAt(0);
+      if (code < 32 && ch !== '\n' && ch !== '\r' && ch !== '\t') bad += 3;
+      else if (ch === '\uFFFD') bad += 6;
+    }
+    const lower = text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const words = lower.match(/[a-z]+/g) || [];
+    const letters = words.join('');
+    if (letters.length < 2) return -1e9 - bad * 10;
+
+    let stop = 0;
+    for (const w of words) if (COMMON_WORDS.has(w)) stop++;
+    // If the reversed words match common Spanish words, this is inverted text,
+    // not readable Spanish.
+    let revStop = 0;
+    for (const w of words) {
+      if (w.length >= 2 && COMMON_WORDS.has(w.split('').reverse().join(''))) revStop++;
+    }
+
+    const counts = Object.create(null);
+    for (const ch of letters) counts[ch] = (counts[ch] || 0) + 1;
+    let chi = 0;
+    for (const k in SPANISH_FREQ) {
+      const obs = ((counts[k] || 0) / letters.length) * 100;
+      chi += Math.pow(obs - SPANISH_FREQ[k], 2) / SPANISH_FREQ[k];
+    }
+    // Short texts give unreliable frequencies: scale down the penalty.
+    chi *= Math.min(1, letters.length / 28);
+    if (revStop >= 2 && revStop > stop) chi += Math.min(60, revStop * 14);
+
+    const vowels = letters.replace(/[^aeiou]/g, '').length / letters.length;
+    let score = 100 - chi * 0.85 + stop * 11 - bad * 14;
+    // Texts with several words but none of the common ones are often reversed/gibberish.
+    if (words.length >= 5 && stop === 0) score -= 30;
+    else if (words.length >= 5 && stop / words.length < 0.16) score -= 12;
+    if (vowels < 0.18 || vowels > 0.7) score -= 22;
+    if (text.includes(' ') && words.length > 2) score += 7;
+    if (/[.,;:!?¿¡]/.test(text)) score += 3;
+    const longRuns = text.match(/[A-Za-z]{18,}/g) || [];
+    score -= longRuns.length * 16;
+    if (/^(.)\1{4,}$/.test(text.trim())) score -= 60;
+    return score;
+  }
+
+  function transformXor(text, key) {
+    const cleanKey = stripDiacritics(key).trim();
+    if (!cleanKey) throw new Error('Falta clave para XOR.');
+    const bytes = new TextEncoder().encode(text);
+    const keyBytes = new TextEncoder().encode(cleanKey);
+    const out = new Uint8Array(bytes.length);
+    for (let i = 0; i < bytes.length; i++) {
+      out[i] = bytes[i] ^ keyBytes[i % keyBytes.length];
+    }
+    return new TextDecoder('utf-8').decode(out);
+  }
+
+  function collectDetectCandidates(raw, key) {
+    const candidates = [];
+    const seenOutputs = new Map();
+
+    function add(label, chain, output, stages) {
+      if (typeof output !== 'string' || !output.trim()) return;
+      const score = scorePlausibility(output);
+      const existing = seenOutputs.get(output);
+      if (existing && existing.score >= score) return;
+      const entry = { label, chain, output, stages, score };
+      seenOutputs.set(output, entry);
+      candidates.push(entry);
+    }
+
+    function tryDecode(label, chain, output, fn, stages) {
+      try {
+        const res = fn(output);
+        if (typeof res === 'string' && res.trim()) {
+          add(label, chain, res, stages);
+          return res;
+        }
+      } catch (e) { /* not this format */ }
+      return null;
+    }
+
+    function addLetterTransforms(text, baseChain, baseStages) {
+      for (let s = 1; s <= 25; s++) {
+        add('Cifrado César · ' + s,
+          baseChain + (baseChain ? ' → ' : '') + 'César (' + s + ')',
+          transformCaesar(text, -s),
+          baseStages.concat([{ method: 'caesar', direction: 'decode', shift: s }]));
+      }
+      add('ROT13', baseChain + (baseChain ? ' → ' : '') + 'ROT13',
+        transformCaesar(text, 13),
+        baseStages.concat([{ method: 'rot13', direction: 'decode' }]));
+      add('Atbash', baseChain + (baseChain ? ' → ' : '') + 'Atbash',
+        transformAtbash(text),
+        baseStages.concat([{ method: 'atbash', direction: 'decode' }]));
+      add('Invertir texto', baseChain + (baseChain ? ' → ' : '') + 'Invertir',
+        transformReverse(text),
+        baseStages.concat([{ method: 'reverse', direction: 'decode' }]));
+      if (key && normalizeKey(key)) {
+        add('Vigenère · clave ' + key,
+          baseChain + (baseChain ? ' → ' : '') + 'Vigenère (clave: ' + key + ')',
+          transformVigenere(text, key, 'decode'),
+          baseStages.concat([{ method: 'vigenere', direction: 'decode', key: key }]));
+      }
+    }
+
+    // Original as-is
+    add('Texto sin cifrar', 'Sin transformación', raw, []);
+
+    // Letter-based transforms on the raw text
+    addLetterTransforms(raw, '', []);
+
+    // Format decoders on the raw text
+    const formatDecoders = [
+      { method: 'base64', label: 'Base64', fn: decodeBase64, test: (t) => /^[A-Za-z0-9+/=\s]+$/.test(t) && t.replace(/\s+/g, '').length >= 4 && t.replace(/\s+/g, '').length % 4 !== 1 },
+      { method: 'binary', label: 'Binario', fn: transformBinaryDecode, test: (t) => /^[01\s,;:]+$/.test(t) && (t.replace(/[^01]/g, '').length >= 8) },
+      { method: 'hex', label: 'Hexadecimal', fn: transformHexDecode, test: (t) => /^[0-9a-fA-F\s,;:x]+$/.test(t) && t.replace(/[^0-9a-fA-F]/g, '').length >= 4 && t.replace(/[^0-9a-fA-F]/g, '').length % 2 === 0 },
+      { method: 'morse', label: 'Código Morse', fn: transformMorseDecode, test: (t) => /[.\-]/.test(t) && /^[.\-\s/|]+$/.test(t) },
+      { method: 'url', label: 'URL', fn: transformUrlDecode, test: (t) => /%[0-9a-fA-F]{2}/.test(t) }
+    ];
+
+    const firstLevel = [];
+    for (const d of formatDecoders) {
+      if (!d.test(raw.trim())) continue;
+      const decoded = tryDecode(d.label, d.label + ' · decodificar', raw, d.fn,
+        [{ method: d.method, direction: 'decode' }]);
+      if (decoded) firstLevel.push({ label: d.label, text: decoded, chain: d.label, stages: [{ method: d.method, direction: 'decode' }] });
+    }
+
+    // Try a second format layer + letter transforms on each decoded result
+    for (const lvl1 of firstLevel) {
+      addLetterTransforms(lvl1.text, lvl1.chain, lvl1.stages);
+      for (const d of formatDecoders) {
+        if (d.method === lvl1.stages[0].method) continue;
+        if (!d.test(lvl1.text.trim())) continue;
+        tryDecode(d.label, lvl1.chain + ' → ' + d.label, lvl1.text, d.fn,
+          lvl1.stages.concat([{ method: d.method, direction: 'decode' }]));
+      }
+    }
+
+    if (key && key.trim()) {
+      try {
+        const x = transformXor(raw, key);
+        add('XOR · clave ' + key, 'XOR (clave: ' + key + ')', x,
+          [{ method: 'xor', direction: 'decode', key: key }]);
+      } catch (e) { /* ignore */ }
+    }
+
+    // Keep best candidate per output, discard unreadable ones,
+    // and sort by plausibility so only somewhat readable results are shown.
+    const unique = Array.from(seenOutputs.values()).filter((c) => c.score >= 25);
+    unique.sort((a, b) => (b.score - a.score) || (a.stages.length - b.stages.length));
+    return unique.slice(0, 8);
+  }
+
+  let lastDetectCandidates = [];
+
+  function confidenceInfo(score) {
+    if (score >= 72) return { level: 'high', label: 'Muy probable' };
+    if (score >= 42) return { level: 'medium', label: 'Posible' };
+    return { level: 'low', label: 'Poco probable' };
+  }
+
+  function renderDetectResults(candidates, options) {
+    if (!detectResults) return;
+    const opts = options || {};
+    lastDetectCandidates = candidates;
+    if (detectCount) {
+      const n = countChars(detectInput.value);
+      detectCount.textContent = n + ' ' + pluralize(n, 'carácter', 'caracteres');
+    }
+    if (detectResultsCount) {
+      detectResultsCount.textContent = candidates.length
+        ? candidates.length + ' ' + pluralize(candidates.length, 'candidato', 'candidatos')
+        : '';
+    }
+
+    if (!detectInput.value.trim()) {
+      detectResults.innerHTML =
+        '<div class="detect-empty">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>' +
+          '<strong>Esperando un mensaje</strong>' +
+          'Pega un texto cifrado a la izquierda y pulsa «Analizar texto» para ver los posibles resultados.' +
+        '</div>';
+      if (detectProgress) detectProgress.textContent = 'Pulsa «Analizar texto» cuando termines de escribir o pegar el mensaje.';
+      return;
+    }
+
+    if (!opts.analyzed) {
+      detectResults.innerHTML = '<div class="detect-note">Texto listo. Pulsa <strong>«Analizar texto»</strong> para mostrar los posibles resultados.</div>';
+      if (detectProgress) detectProgress.textContent = 'Pulsa «Analizar texto» cuando termines de escribir o pegar el mensaje.';
+      return;
+    }
+
+    if (!candidates.length) {
+      detectResults.innerHTML = '<div class="detect-note">No se pudo obtener ningún resultado legible. Prueba a indicar una clave para Vigenère o revisa el formato del texto.</div>';
+      if (detectProgress) detectProgress.textContent = 'Análisis completado sin resultados claros.';
+      return;
+    }
+
+    const checkIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-9"/></svg>';
+
+    detectResults.innerHTML = candidates.map((c, i) => {
+      const conf = confidenceInfo(c.score);
+      const isHigh = conf.level === 'high';
+      const isBest = i === 0;
+      const output = c.output.length > 900 ? c.output.slice(0, 900) + '\n…' : c.output;
+      const classes = ['detect-card'];
+      if (isBest) classes.push('is-top');
+      if (isHigh) classes.push('is-high');
+      const badge = isHigh
+        ? '<span class="detect-confidence is-high">' + checkIcon + conf.label + '</span>'
+        : '<span class="detect-confidence is-' + conf.level + '">' + conf.label + '</span>';
+      const banner = (isBest && isHigh)
+        ? '<div class="detect-best-banner">' + checkIcon + 'Coincidencia más probable</div>'
+        : '';
+      return '' +
+        '<article class="' + classes.join(' ') + '" style="animation-delay:' + Math.min(i * 28, 140) + 'ms">' +
+          banner +
+          '<div class="detect-card-head">' +
+            '<div class="detect-card-method">' +
+              '<p class="detect-card-title">' + escapeHtml(c.label) + '</p>' +
+              '<div class="detect-card-chain">' + escapeHtml(c.chain) + '</div>' +
+            '</div>' +
+            badge +
+          '</div>' +
+          '<p class="detect-output">' + escapeHtml(output) + '</p>' +
+          '<div class="detect-card-actions">' +
+            '<span class="detect-card-score">Legibilidad: ' + Math.round(Math.max(0, c.score)) + '</span>' +
+            '<div class="detect-card-btns">' +
+              '<button type="button" class="detect-small-btn" data-detect-copy="' + i + '">Copiar</button>' +
+              '<button type="button" class="detect-small-btn" data-detect-open="' + i + '">Abrir en transcriptor</button>' +
+            '</div>' +
+          '</div>' +
+        '</article>';
+    }).join('');
+
+    // Restart the quick reveal transition only when a new analysis was requested
+    detectResults.classList.remove('is-revealing');
+    if (opts.animate !== false) {
+      void detectResults.offsetWidth;
+      detectResults.classList.add('is-revealing');
+    }
+
+    if (detectProgress) {
+      detectProgress.textContent = 'Análisis completado: se probaron César (25 desplazamientos), ROT13, Atbash, Base64, binario, hexadecimal, Morse, URL, inversión y clave opcional.';
+    }
+  }
+
+  function focusDetectResults() {
+    if (!detectResultsWrap || !detectResults) return;
+    const behavior = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    detectResultsWrap.scrollIntoView({ behavior: behavior, block: 'start' });
+  }
+
+  let lastAnalyzedSignature = '';
+
+  function currentDetectSignature() {
+    return detectInput.value + '\u0000' + (detectKeyInput ? detectKeyInput.value : '');
+  }
+
+  function hasCurrentAnalysis() {
+    return !!lastDetectCandidates.length && lastAnalyzedSignature === currentDetectSignature();
+  }
+
+  function updateDetectCount() {
+    if (!detectCount || !detectInput) return;
+    const n = countChars(detectInput.value);
+    detectCount.textContent = n + ' ' + pluralize(n, 'carácter', 'caracteres');
+  }
+
+  function runDetect(options) {
+    if (!detectInput) return;
+    const opts = options || {};
+    const raw = detectInput.value;
+    if (!raw.trim()) {
+      lastAnalyzedSignature = '';
+      renderDetectResults([]);
+      return;
+    }
+    const key = detectKeyInput ? detectKeyInput.value : '';
+    const candidates = collectDetectCandidates(raw, key);
+    lastAnalyzedSignature = currentDetectSignature();
+    renderDetectResults(candidates, { animate: opts.animate !== false, analyzed: true });
+  }
+
+  async function copyDetectResult(index) {
+    const c = lastDetectCandidates[index];
+    if (!c) return;
+    try {
+      await navigator.clipboard.writeText(c.output);
+      const btn = detectResults.querySelector('[data-detect-copy="' + index + '"]');
+      if (btn) {
+        const old = btn.textContent;
+        btn.textContent = 'Copiado';
+        setTimeout(() => { btn.textContent = old; }, 1200);
+      }
+    } catch (e) {
+      const ta = document.createElement('textarea');
+      ta.value = c.output;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (_) {}
+      document.body.removeChild(ta);
+    }
+  }
+
+  function openDetectCandidate(index) {
+    const c = lastDetectCandidates[index];
+    if (!c) return;
+    inputText.value = detectInput.value;
+    const first = c.stages[0];
+    if (first) {
+      methodSelect.value = first.method;
+      setDirection(first.direction);
+      if (first.shift !== undefined) shiftInput.value = String(first.shift);
+      if (first.key !== undefined) keyInput.value = first.key;
+    }
+    updateMethodUI();
+    runTransform();
+    updateCounts();
+    if (c.stages.length > 1) {
+      setStatus('Pasos: ' + c.chain + '. Usa «Intercambiar» para aplicar el siguiente.', 'ok');
+    }
+    showView('tool');
+  }
+
+  // -----------------------------
+  // View / navigation
+  // -----------------------------
+  function showView(name, options) {
+    const opts = options || {};
+    const views = { tool: viewTool, methods: viewMethods, detect: viewDetect };
+    Object.keys(views).forEach((key) => {
+      if (views[key]) views[key].classList.toggle('is-hidden', key !== name);
+    });
+
+    navLinks.forEach((btn) => {
+      const active = btn.getAttribute('data-view') === name;
+      btn.classList.toggle('is-active', active);
+      if (active) btn.setAttribute('aria-current', 'page');
+      else btn.removeAttribute('aria-current');
+    });
+
+    if (name === 'methods') renderMethodsPage();
+    if (name === 'detect') {
+      if (hasCurrentAnalysis()) renderDetectResults(lastDetectCandidates, { animate: false, analyzed: true });
+      else renderDetectResults([]);
+    }
+    if (opts.scroll !== false) window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function renderMethodsPage() {
+    if (!methodsGrid) return;
+    const entries = Object.keys(METHODS).map((key) => ({ key: key, meta: METHODS[key] }));
+    if (methodsCount) methodsCount.textContent = String(entries.length);
+
+    methodsGrid.innerHTML = entries.map((entry, index) => {
+      const m = entry.meta;
+      const num = String(index + 1).padStart(2, '0');
+      const badges = [];
+      if (m.usesKey) badges.push('<span class="method-card-badge is-key">Requiere clave</span>');
+      if (m.usesShift) badges.push('<span class="method-card-badge">Desplazamiento</span>');
+      if (!m.usesKey && !m.usesShift) badges.push('<span class="method-card-badge">Sin clave</span>');
+      const notes = (m.notes || []).map((n) => '<li>' + escapeHtml(n) + '</li>').join('');
+      return '' +
+        '<article class="method-card" id="method-card-' + escapeHtml(entry.key) + '">' +
+          '<div class="method-card-head">' +
+            '<div class="method-card-title-wrap">' +
+              '<span class="method-card-index">' + num + '</span>' +
+              '<h2 class="method-card-title">' + escapeHtml(m.name) + '</h2>' +
+            '</div>' +
+            '<div class="method-card-badges">' + badges.join('') + '</div>' +
+          '</div>' +
+          '<p class="method-card-desc">' + escapeHtml(m.description || m.hint) + '</p>' +
+          '<div class="method-card-example">' +
+            '<div class="example-row"><span class="example-tag">Entrada</span><code class="example-text">' + escapeHtml(m.exampleIn || '') + '</code></div>' +
+            '<div class="example-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 5v14m0 0 4-4m-4 4-4-4"/></svg></div>' +
+            '<div class="example-row"><span class="example-tag example-tag-out">Salida</span><code class="example-text">' + escapeHtml(m.exampleOut || '') + '</code></div>' +
+          '</div>' +
+          '<ul class="method-card-notes">' + notes + '</ul>' +
+          '<div class="method-card-footer">' +
+            '<button type="button" class="method-card-use" data-use-method="' + escapeHtml(entry.key) + '">' +
+              '<span>Usar este método</span>' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14m-6-5 5 5-5 5"/></svg>' +
+            '</button>' +
+          '</div>' +
+        '</article>';
+    }).join('');
+  }
+
+  function openMethodFromGuide(methodKey) {
+    if (METHODS[methodKey]) {
+      methodSelect.value = methodKey;
+      updateMethodUI();
+      runTransform();
+    }
+    showView('tool');
+  }
+
+  // -----------------------------
+  // Actions
+  // -----------------------------
+  function toggleMethodInfo() {
+    if (!methodInfo || !methodInfoToggle) return;
+    const collapsed = methodInfo.classList.toggle('is-collapsed');
+    methodInfoToggle.setAttribute('aria-expanded', String(!collapsed));
+  }
+  async function copyOutput() {
+    const value = outputText.value;
+    if (!value) {
+      setStatus('No hay resultado para copiar.', 'error');
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(value);
+      showCopiedState();
+      setStatus('Resultado copiado al portapapeles.', 'ok');
+    } catch (e) {
+      // Fallback for older browsers / restricted contexts
+      outputText.removeAttribute('readonly');
+      outputText.select();
+      outputText.setSelectionRange(0, value.length);
+      let ok = false;
+      try {
+        ok = document.execCommand('copy');
+      } catch (_) {
+        ok = false;
+      }
+      outputText.setAttribute('readonly', '');
+      window.getSelection().removeAllRanges();
+
+      if (ok) {
+        showCopiedState();
+        setStatus('Resultado copiado al portapapeles.', 'ok');
+      } else {
+        setStatus('No se pudo copiar automáticamente. Selecciona el texto y cópialo manualmente.', 'error');
+      }
+    }
+  }
+
+  let copyTimer = null;
+  function showCopiedState() {
+    copyBtn.classList.add('is-copied');
+    const textEl = copyBtn.querySelector('.copy-text');
+    if (textEl) textEl.textContent = 'Copiado';
+    clearTimeout(copyTimer);
+    copyTimer = setTimeout(() => {
+      copyBtn.classList.remove('is-copied');
+      if (textEl) textEl.textContent = 'Copiar';
+    }, 1600);
+  }
+
+  function swapTexts() {
+    const out = outputText.value;
+    if (!out && !inputText.value) return;
+
+    // Swap content
+    inputText.value = out;
+
+    // Flip direction when appropriate
+    const method = METHODS[getMethod()];
+    if (method.supportsDirection) {
+      const current = getDirection();
+      setDirection(current === 'encode' ? 'decode' : 'encode');
+    }
+
+    updateMethodUI();
+    runTransform();
+    inputText.focus();
+  }
+
+  function clearInput() {
+    inputText.value = '';
+    outputText.value = '';
+    updateCounts();
+    setStatus('Listo para transformar.', null);
+    inputText.focus();
+  }
+
+  function clampShift() {
+    const value = getShift();
+    shiftInput.value = String(value);
+    return value;
+  }
+
+  // -----------------------------
+  // Events
+  // -----------------------------
+  inputText.addEventListener('input', runTransform);
+
+  methodSelect.addEventListener('change', handleMethodChange);
+
+  directionInputs.forEach((input) => {
+    input.addEventListener('change', handleDirectionChange);
+  });
+
+  shiftInput.addEventListener('input', () => {
+    clampShift();
+    runTransform();
+  });
+  shiftInput.addEventListener('change', () => {
+    clampShift();
+    runTransform();
+  });
+
+  shiftDown.addEventListener('click', () => {
+    const next = Math.max(-25, getShift() - 1);
+    shiftInput.value = String(next);
+    runTransform();
+  });
+
+  shiftUp.addEventListener('click', () => {
+    const next = Math.min(25, getShift() + 1);
+    shiftInput.value = String(next);
+    runTransform();
+  });
+
+  if (keyInput) {
+    keyInput.addEventListener('input', runTransform);
+  }
+
+  copyBtn.addEventListener('click', copyOutput);
+  swapBtn.addEventListener('click', swapTexts);
+  clearBtn.addEventListener('click', clearInput);
+  if (methodInfoToggle) {
+    methodInfoToggle.addEventListener('click', toggleMethodInfo);
+  }
+
+  if (openMethodGuideBtn) {
+    openMethodGuideBtn.addEventListener('click', () => {
+      const key = getMethod();
+      showView('methods', { scroll: false });
+      requestAnimationFrame(() => {
+        const card = document.getElementById('method-card-' + key);
+        if (card) {
+          card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          card.classList.add('is-highlighted');
+          setTimeout(() => card.classList.remove('is-highlighted'), 1200);
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      });
+    });
+  }
+
+  navLinks.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const view = btn.getAttribute('data-view');
+      if (view) showView(view);
+    });
+  });
+
+  if (backToToolBtn) {
+    backToToolBtn.addEventListener('click', () => showView('tool'));
+  }
+
+  if (openDetectBtn) {
+    openDetectBtn.addEventListener('click', () => {
+      if (detectInput && inputText.value && !detectInput.value) {
+        detectInput.value = inputText.value;
+        lastAnalyzedSignature = '';
+        updateDetectCount();
+      }
+      showView('detect');
+    });
+  }
+
+  if (detectInput) {
+    detectInput.addEventListener('input', () => {
+      updateDetectCount();
+      if (!hasCurrentAnalysis()) renderDetectResults([]);
+      if (detectProgress) detectProgress.textContent = 'Pulsa «Analizar texto» cuando termines de escribir o pegar el mensaje.';
+    });
+  }
+  if (detectKeyInput) {
+    detectKeyInput.addEventListener('input', () => {
+      if (!hasCurrentAnalysis()) renderDetectResults([]);
+    });
+  }
+  if (detectRunBtn) detectRunBtn.addEventListener('click', () => {
+    runDetect();
+    focusDetectResults();
+  });
+  if (detectClearBtn) {
+    detectClearBtn.addEventListener('click', () => {
+      detectInput.value = '';
+      detectKeyInput.value = '';
+      lastAnalyzedSignature = '';
+      updateDetectCount();
+      renderDetectResults([]);
+      detectInput.focus();
+    });
+  }
+  if (detectResults) {
+    detectResults.addEventListener('click', (e) => {
+      const copyBtnEl = e.target.closest('[data-detect-copy]');
+      if (copyBtnEl) {
+        copyDetectResult(Number(copyBtnEl.getAttribute('data-detect-copy')));
+        return;
+      }
+      const openBtnEl = e.target.closest('[data-detect-open]');
+      if (openBtnEl) {
+        openDetectCandidate(Number(openBtnEl.getAttribute('data-detect-open')));
+      }
+    });
+  }
+
+  if (methodsGrid) {
+    methodsGrid.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-use-method]');
+      if (!btn) return;
+      const key = btn.getAttribute('data-use-method');
+      if (key) openMethodFromGuide(key);
+    });
+  }
+
+  // Keyboard shortcut: Ctrl/Cmd + Enter to focus result; Ctrl/Cmd + Shift+C to copy
+  document.addEventListener('keydown', (e) => {
+    const modKey = e.ctrlKey || e.metaKey;
+    if (modKey && e.shiftKey && (e.key === 'C' || e.key === 'c')) {
+      e.preventDefault();
+      copyOutput();
+    }
+  });
+
+  // -----------------------------
+  // Init
+  // -----------------------------
+  function init() {
+    // Default example to make the page feel alive
+    inputText.value = 'Hola, este es un mensaje secreto.';
+    updateMethodUI();
+    runTransform();
+    updateCounts();
+    renderMethodsPage();
+    updateDetectCount();
+    renderDetectResults([]);
+    showView('tool', { scroll: false });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+
+  </script>
+</body>
+</html>
