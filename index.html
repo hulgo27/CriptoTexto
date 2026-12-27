@@ -1191,6 +1191,39 @@ svg {
 .footer-right {
   margin: 0;
   color: #6A7A77;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.visit-counter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  font-size: 12px;
+  color: var(--accent);
+  background: var(--accent-pale);
+  border: 1px solid var(--accent-line);
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.visit-counter[hidden] {
+  display: none;
+}
+
+.visit-counter svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+}
+
+.visit-counter strong {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 
@@ -2305,7 +2338,14 @@ svg {
         <span class="footer-sep" aria-hidden="true">·</span>
         <span>Hecho por Hugo Asensio Maciá</span>
       </p>
-      <p class="footer-right">Sin servidor, sin rastreo: tu texto no sale de esta página.</p>
+      <p class="footer-right">
+        <span class="visit-counter" id="visitCounter" hidden title="Visitas totales a CriptoTexto">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.8"/></svg>
+          <strong id="visitCount">0</strong>
+          <span id="visitLabel">visitas</span>
+        </span>
+        <span>Tu texto no sale de esta página: se procesa en tu navegador.</span>
+      </p>
     </footer>
   </div>
 
@@ -3734,6 +3774,49 @@ svg {
   });
 
   // -----------------------------
+  // Global visit counter (anonymous hit, no text or personal data sent)
+  // -----------------------------
+  const VISIT_API = 'https://countapi.mileshilliard.com/api/v1';
+  const VISIT_KEY = 'criptotexto-hugo-asensio-macia';
+  const VISIT_LOCAL_FLAG = 'criptotexto_last_visit';
+  const VISIT_COOLDOWN_MS = 30 * 60 * 1000;
+
+  async function updateVisitCounter() {
+    const el = document.getElementById('visitCounter');
+    const num = document.getElementById('visitCount');
+    const label = document.getElementById('visitLabel');
+    if (!el || !num) return;
+    // Count one visit per browser every 30 minutes so refreshes don't inflate the total.
+    let shouldHit = true;
+    try {
+      const last = Number(localStorage.getItem(VISIT_LOCAL_FLAG) || 0);
+      shouldHit = !last || (Date.now() - last) > VISIT_COOLDOWN_MS;
+    } catch (e) {}
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4500);
+    try {
+      const res = await fetch(VISIT_API + '/' + (shouldHit ? 'hit' : 'get') + '/' + VISIT_KEY, {
+        cache: 'no-store',
+        signal: controller.signal
+      });
+      clearTimeout(timer);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      if (typeof data.value !== 'number') throw new Error('Respuesta no válida');
+      num.textContent = data.value.toLocaleString('es-ES');
+      if (label) label.textContent = pluralize(data.value, 'visita', 'visitas');
+      el.hidden = false;
+      if (shouldHit) {
+        try { localStorage.setItem(VISIT_LOCAL_FLAG, String(Date.now())); } catch (e) {}
+      }
+    } catch (e) {
+      clearTimeout(timer);
+      el.hidden = true;
+    }
+  }
+
+  // -----------------------------
   // Init
   // -----------------------------
   function init() {
@@ -3746,6 +3829,7 @@ svg {
     updateDetectCount();
     renderDetectResults([]);
     showView('tool', { scroll: false });
+    updateVisitCounter();
   }
 
   if (document.readyState === 'loading') {
