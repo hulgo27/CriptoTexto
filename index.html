@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="color-scheme" content="light dark">
@@ -9,6 +9,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('criptotexto_theme');
+        document.documentElement.setAttribute('data-theme', saved === 'dark' ? 'dark' : 'light');
+      } catch (e) {}
+    })();
+  </script>
   <style>/* ===========================================
    BASE & TOKENS
    =========================================== */
@@ -2515,7 +2523,7 @@ html[data-theme="dark"] .icon-btn-sm:hover { background: var(--accent-pale); bor
           </button>
         </nav>
         <div class="header-actions">
-          <button type="button" class="icon-btn theme-btn" id="themeToggleBtn" title="Cambiar tema" aria-label="Cambiar a modo oscuro" aria-pressed="false">
+          <button type="button" class="icon-btn theme-btn" id="themeToggleBtn" title="Modo oscuro" aria-label="Cambiar a modo oscuro" aria-pressed="false">
             <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
             <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8 6 18M18 6l1.8-1.8"/></svg>
           </button>
@@ -3795,11 +3803,7 @@ html[data-theme="dark"] .icon-btn-sm:hover { background: var(--accent-pale); bor
   function loadTheme() {
     let t = 'light';
     try { t = localStorage.getItem(THEME_KEY) || t; } catch (e) {}
-    if (!localStorage.getItem(THEME_KEY)) {
-      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-      t = prefersDark ? 'dark' : 'light';
-    }
-    applyTheme(t, false);
+    applyTheme(t === 'dark' ? 'dark' : 'light', false);
   }
 
   function saveSettings() {
