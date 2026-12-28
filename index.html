@@ -2,17 +2,18 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
+  <meta name="color-scheme" content="light dark">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Transcriptor de textos: cifra y descifra mensajes con distintos métodos como César, Base64, Morse y más.">
   <title>CriptoTexto — Transcriptor de textos</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <style>
-/* ===========================================
+  <style>/* ===========================================
    BASE & TOKENS
    =========================================== */
 :root {
+  color-scheme: light;
   --bg: #F6F8F7;
   --bg-warm: #F2F6F4;
   --ink: #1E2B2B;
@@ -22,6 +23,7 @@
   --accent-hover: #185447;
   --accent-pale: #E6F1EE;
   --accent-line: #C9DDD7;
+  --on-accent: #FFFFFF;
   --surface: #FFFFFF;
   --surface-alt: #FBFCFC;
   --line: #D9E3E0;
@@ -34,7 +36,230 @@
   --shadow: 0 1px 2px rgba(30, 43, 43, 0.04), 0 6px 16px rgba(30, 43, 43, 0.03);
   --shadow-lg: 0 8px 24px rgba(30, 43, 43, 0.06), 0 2px 6px rgba(30, 43, 43, 0.04);
   --transition: 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* Semantic surfaces & accents (light) */
+  --hero-glow-1: #E6F0EC;
+  --hero-glow-2: #EDF2EE;
+  --hero-bottom: #F3F7F5;
+  --dots: #D5E2DD;
+  --glass-bg: rgba(255, 255, 255, 0.7);
+  --nav-hover-bg: #F4F8F7;
+  --hover-bg: #F4F9F7;
+  --hover-border: #B9D3CA;
+  --dot: #7FAF9B;
+  --dot-ring: rgba(127, 175, 155, 0.18);
+  --intro-kicker: #6A8F86;
+  --eyebrow-line: #9FC5B8;
+  --body-soft: #4E5F5C;
+  --label-icon-bg: #F0F5F3;
+  --icon-btn-hover-bg: #F5F8F7;
+  --field-bg: #F7FAF9;
+  --field-bg-focus: #FFFFFF;
+  --field-border: #DCE6E3;
+  --field-border-hover: #BFCFCC;
+  --field-border-focus: #8FB5A8;
+  --placeholder: #96A5A1;
+  --focus-ring: rgba(31, 106, 90, 0.06);
+  --focus-ring-border: #B9D2CA;
+  --controls-bg: #FBFDFC;
+  --control-border: #CBD8D4;
+  --control-border-hover: #9FB5AE;
+  --segmented-bg: #EDF2F0;
+  --segmented-border: #D7E3DF;
+  --shift-btn-bg: #F7FAF9;
+  --shift-btn-hover: #EEF4F2;
+  --shift-btn-active: #E6EFEC;
+  --shift-input-focus: #FAFCFC;
+  --swap-hover-bg: #DCEDEA;
+  --swap-hover-border: #AFC9C1;
+  --ghost-border: #C6DAD4;
+  --ghost-hover-border: #AFC9C1;
+  --hint-icon: #7FA99D;
+  --link-border: #BBD5CD;
+  --subtle-bg: #FAFCFB;
+  --info-card-bg: #F8FAFA;
+  --info-card-border: #E3EBE9;
+  --tag-bg: #EEF2F1;
+  --tag-border: #DEE7E4;
+  --tag-ink: #5E6F6C;
+  --accent-border: #CFE2DB;
+  --arrow: #8AA7A0;
+  --notes-ink: #4F615E;
+  --card-notes: #566967;
+  --tip-ink: #55706A;
+  --tip-bg: #F3F8F6;
+  --tip-border: #DCEAE6;
+  --pill-success-bg: #E7F2EE;
+  --pill-success-border: #CFE2DB;
+  --copy-bg: #F6FAF9;
+  --copy-border: #D5E3DF;
+  --success-ink: #2E7D66;
+  --success-ink-strong: #25735D;
+  --success-bg: #EAF5F1;
+  --success-border: #B9D9CD;
+  --status-ink: #68807A;
+  --status-dot: #9CB8AE;
+  --ok-dot: #6BAA93;
+  --error-ink: #A44E4E;
+  --error-dot: #D08A8A;
+  --footer-brand: #3E4E4C;
+  --footer-sep: #A8B8B4;
+  --footer-right: #6A7A77;
+  --card-index: #7A9490;
+  --badge-ink: #5F746F;
+  --badge-bg: #F3F7F6;
+  --badge-border: #DFE8E5;
+  --use-hover-border: #D5E6E1;
+  --dashed-border: #C9D9D4;
+  --card-high-border: #9FC8BA;
+  --card-high-top: #F3FAF7;
+  --card-high-bottom: #FFFFFF;
+  --best-output-bg: #FFFFFF;
+  --best-output-border: #C6E0D6;
+  --best-output-ink: #173F36;
+  --conf-high-bg: #2C816D;
+  --conf-high-border: #256E5D;
+  --conf-medium-ink: #786A32;
+  --conf-medium-bg: #F8F4E6;
+  --conf-medium-border: #E7DFC4;
+  --conf-low-ink: #667471;
+  --conf-low-bg: #F2F6F5;
+  --conf-low-border: #E0E9E6;
+  --conf-output-border: #E2ECE9;
+  --small-btn-border: #D1E3DD;
+  --small-btn-hover-bg: #D9EBE5;
+  --small-btn-hover-border: #B4D1C8;
+  --warn-ink: #7A5A1A;
+  --warn-bg: #FBF7EA;
+  --warn-border: #EFE3BF;
 }
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0E1513;
+  --bg-warm: #131C19;
+  --ink: #ECF3F0;
+  --ink-muted: #B4C7C1;
+  --ink-soft: #94ABA4;
+  --accent: #6FD2B4;
+  --accent-hover: #8CE0C6;
+  --accent-pale: #1B2D28;
+  --accent-line: #315248;
+  --on-accent: #0C1A16;
+  --surface: #18221F;
+  --surface-alt: #141D1B;
+  --line: #2C3D38;
+  --line-light: #24332F;
+  --danger: #F08C8C;
+  --danger-pale: #2C1C1C;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.28), 0 6px 16px rgba(0, 0, 0, 0.24);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.36), 0 2px 6px rgba(0, 0, 0, 0.26);
+
+  /* Semantic surfaces & accents (dark) */
+  --hero-glow-1: rgba(111, 210, 180, 0.10);
+  --hero-glow-2: rgba(111, 210, 180, 0.06);
+  --hero-bottom: #121A17;
+  --dots: #2C3D38;
+  --glass-bg: rgba(24, 34, 31, 0.78);
+  --nav-hover-bg: #24332F;
+  --hover-bg: #22312D;
+  --hover-border: #3C5B52;
+  --dot: #6FD2B4;
+  --dot-ring: rgba(111, 210, 180, 0.20);
+  --intro-kicker: #86BFAE;
+  --eyebrow-line: #3F6B5E;
+  --body-soft: #C2D3CD;
+  --label-icon-bg: #22312D;
+  --icon-btn-hover-bg: #24332F;
+  --field-bg: #121A18;
+  --field-bg-focus: #16201D;
+  --field-border: #31433E;
+  --field-border-hover: #456158;
+  --field-border-focus: #6FD2B4;
+  --placeholder: #7D948D;
+  --focus-ring: rgba(111, 210, 180, 0.18);
+  --focus-ring-border: #4A6E62;
+  --controls-bg: #16201D;
+  --control-border: #31443F;
+  --control-border-hover: #4C6A61;
+  --segmented-bg: #121A18;
+  --segmented-border: #2D3E3A;
+  --shift-btn-bg: #1A2522;
+  --shift-btn-hover: #24332F;
+  --shift-btn-active: #2C3E39;
+  --shift-input-focus: #1A2522;
+  --swap-hover-bg: #233B34;
+  --swap-hover-border: #3F6458;
+  --ghost-border: #35554A;
+  --ghost-hover-border: #427362;
+  --hint-icon: #6FD2B4;
+  --link-border: #3E6459;
+  --subtle-bg: #1A2421;
+  --info-card-bg: #141D1B;
+  --info-card-border: #2B3B37;
+  --tag-bg: #1F2B28;
+  --tag-border: #31433E;
+  --tag-ink: #A8BDB6;
+  --accent-border: #356051;
+  --arrow: #8AA69D;
+  --notes-ink: #B8CAC4;
+  --card-notes: #B8CAC4;
+  --tip-ink: #C2D4CE;
+  --tip-bg: #18241F;
+  --tip-border: #2F463E;
+  --pill-success-bg: #1B2D28;
+  --pill-success-border: #356051;
+  --copy-bg: #1B2D28;
+  --copy-border: #315248;
+  --success-ink: #7CE0C0;
+  --success-ink-strong: #8CE0C6;
+  --success-bg: #1E352D;
+  --success-border: #3C6C5B;
+  --status-ink: #A8BFB7;
+  --status-dot: #6FD2B4;
+  --ok-dot: #6FD2B4;
+  --error-ink: #F08C8C;
+  --error-dot: #F08C8C;
+  --footer-brand: #C9DAD4;
+  --footer-sep: #5A6E69;
+  --footer-right: #A8BDB6;
+  --card-index: #8FA9A1;
+  --badge-ink: #B4C7C1;
+  --badge-bg: #1E2926;
+  --badge-border: #31433E;
+  --use-hover-border: #3C5B52;
+  --dashed-border: #3B534B;
+  --card-high-border: #3E6B5C;
+  --card-high-top: #1C2E28;
+  --card-high-bottom: #18221F;
+  --best-output-bg: #101816;
+  --best-output-border: #3C6859;
+  --best-output-ink: #E4F5EE;
+  --conf-high-bg: #6FD2B4;
+  --conf-high-border: #8CE0C6;
+  --conf-medium-ink: #F0D991;
+  --conf-medium-bg: #2E2716;
+  --conf-medium-border: #564A2B;
+  --conf-low-ink: #B4C7C1;
+  --conf-low-bg: #1F2B28;
+  --conf-low-border: #31433E;
+  --conf-output-border: #2E403B;
+  --small-btn-border: #315248;
+  --small-btn-hover-bg: #254137;
+  --small-btn-hover-border: #427362;
+  --warn-ink: #F0D991;
+  --warn-bg: #2A2416;
+  --warn-border: #574B2B;
+}
+
+html[data-theme="dark"] body { color: var(--ink); }
+html[data-theme="dark"] .nav-link.is-active { box-shadow: var(--shadow); }
+html[data-theme="dark"] .segmented-option input:checked + .segmented-btn { background: #22312D; color: var(--accent); }
+html[data-theme="dark"] .status-line.is-error .status-dot { background: var(--error-dot); }
+html[data-theme="dark"] .filter-pill:hover,
+html[data-theme="dark"] .filter-pill.is-active { border-color: var(--hover-border); }
+html[data-theme="dark"] .detect-card.is-top.is-high { box-shadow: 0 0 0 2px var(--accent-line), var(--shadow-lg); }
+
 
 *,
 *::before,
@@ -100,9 +325,9 @@ svg {
   z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 900px 500px at 10% -5%, #E6F0EC 0%, transparent 70%),
-    radial-gradient(ellipse 700px 500px at 88% 10%, #EDF2EE 0%, transparent 70%),
-    linear-gradient(180deg, var(--bg) 0%, #F3F7F5 100%);
+    radial-gradient(ellipse 900px 500px at 10% -5%, var(--hero-glow-1) 0%, transparent 70%),
+    radial-gradient(ellipse 700px 500px at 88% 10%, var(--hero-glow-2) 0%, transparent 70%),
+    linear-gradient(180deg, var(--bg) 0%, var(--hero-bottom) 100%);
 }
 
 .glow {
@@ -116,7 +341,7 @@ svg {
   right: 8%;
   width: 320px;
   height: 320px;
-  background: radial-gradient(circle at 30% 30%, rgba(31, 106, 90, 0.09), rgba(31, 106, 90, 0.0) 70%);
+  background: radial-gradient(circle at 30% 30%, var(--hero-glow-1) 0%, transparent 70%);
 }
 
 .glow-b {
@@ -124,13 +349,13 @@ svg {
   left: 5%;
   width: 260px;
   height: 260px;
-  background: radial-gradient(circle at 30% 30%, rgba(31, 106, 90, 0.06), rgba(31, 106, 90, 0.0) 70%);
+  background: radial-gradient(circle at 30% 30%, var(--hero-glow-2) 0%, transparent 70%);
 }
 
 .grid-overlay {
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(circle at center, #D5E2DD 0.7px, transparent 0.7px);
+  background-image: radial-gradient(circle at center, var(--dots) 0.7px, transparent 0.7px);
   background-size: 28px 28px;
   opacity: 0.28;
   mask-image: radial-gradient(ellipse 70% 60% at 50% 20%, black 0%, transparent 100%);
@@ -183,7 +408,7 @@ svg {
   align-items: center;
   gap: 4px;
   padding: 4px;
-  background: rgba(255,255,255,0.7);
+  background: var(--glass-bg);
   border: 1px solid var(--line);
   border-radius: 10px;
 }
@@ -210,7 +435,7 @@ svg {
 
 .nav-link:hover {
   color: var(--ink);
-  background: #F4F8F7;
+  background: var(--nav-hover-bg);
 }
 
 .nav-link.is-active {
@@ -261,7 +486,7 @@ svg {
   gap: 10px;
   font-size: 13px;
   color: var(--ink-muted);
-  background: rgba(255, 255, 255, 0.7);
+  background: var(--glass-bg);
   padding: 8px 14px;
   border-radius: 999px;
   border: 1px solid var(--line-light);
@@ -271,8 +496,8 @@ svg {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #7FAF9B;
-  box-shadow: 0 0 0 3px rgba(127, 175, 155, 0.18);
+  background: var(--dot);
+  box-shadow: 0 0 0 3px var(--dot-ring);
   flex-shrink: 0;
 }
 
@@ -313,7 +538,7 @@ svg {
 .intro-aside-card {
   min-width: 200px;
   padding: 18px 20px;
-  background: rgba(255,255,255,0.75);
+  background: var(--glass-bg);
   border: 1px solid var(--line);
   border-radius: 12px;
   box-shadow: var(--shadow);
@@ -325,7 +550,7 @@ svg {
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #6A8F86;
+  color: var(--intro-kicker);
 }
 
 .intro-aside-value {
@@ -360,7 +585,7 @@ svg {
   content: '';
   width: 28px;
   height: 2px;
-  background: #9FC5B8;
+  background: var(--eyebrow-line);
   border-radius: 2px;
   flex-shrink: 0;
 }
@@ -379,7 +604,7 @@ svg {
   margin: 0;
   font-size: 17px;
   line-height: 1.75;
-  color: #4E5F5C;
+  color: var(--body-soft);
   max-width: 660px;
 }
 
@@ -420,8 +645,8 @@ svg {
 }
 
 .panel:focus-within {
-  border-color: #B9D2CA;
-  box-shadow: 0 1px 2px rgba(30, 43, 43, 0.04), 0 8px 20px rgba(31, 106, 90, 0.06);
+  border-color: var(--focus-ring-border);
+  box-shadow: 0 1px 2px rgba(30, 43, 43, 0.04), 0 8px 20px var(--focus-ring);
 }
 
 .panel-head {
@@ -447,7 +672,7 @@ svg {
   width: 28px;
   height: 28px;
   padding: 5px;
-  background: #F0F5F3;
+  background: var(--label-icon-bg);
   color: var(--ink-muted);
   border-radius: 7px;
   flex-shrink: 0;
@@ -487,7 +712,7 @@ svg {
 
 .icon-btn:hover {
   color: var(--ink);
-  background: #F5F8F7;
+  background: var(--icon-btn-hover-bg);
   border-color: var(--line-light);
 }
 
@@ -516,29 +741,29 @@ svg {
   line-height: 1.75;
   color: var(--ink);
   background: var(--surface-alt);
-  border: 1px solid #DCE6E3;
+  border: 1px solid var(--field-border);
   border-radius: 10px;
   resize: vertical;
   transition: border-color var(--transition), background-color var(--transition), box-shadow var(--transition);
 }
 
 .text-area::placeholder {
-  color: #96A5A1;
+  color: var(--placeholder);
 }
 
 .text-area:hover {
-  border-color: #BFCFCC;
+  border-color: var(--field-border-hover);
 }
 
 .text-area:focus {
   outline: none;
-  border-color: #8FB5A8;
-  background: #FFFFFF;
-  box-shadow: 0 0 0 3px rgba(31, 106, 90, 0.06);
+  border-color: var(--field-border-focus);
+  background: var(--field-bg-focus);
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 .text-area-output {
-  background: #F7FAF9;
+  background: var(--field-bg);
   min-height: 170px;
 }
 
@@ -550,7 +775,7 @@ svg {
   align-items: flex-end;
   gap: 20px 24px;
   padding: 20px 22px;
-  background: #FBFDFC;
+  background: var(--controls-bg);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   flex-wrap: wrap;
@@ -585,20 +810,20 @@ svg {
   font-weight: 500;
   color: var(--ink);
   background: var(--surface);
-  border: 1px solid #CBD8D4;
+  border: 1px solid var(--control-border);
   border-radius: 10px;
   cursor: pointer;
   transition: border-color var(--transition), box-shadow var(--transition);
 }
 
 .select:hover {
-  border-color: #9FB5AE;
+  border-color: var(--control-border-hover);
 }
 
 .select:focus {
   outline: none;
-  border-color: #8FB5A8;
-  box-shadow: 0 0 0 3px rgba(31, 106, 90, 0.06);
+  border-color: var(--field-border-focus);
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 .select-caret {
@@ -616,8 +841,8 @@ svg {
 .segmented {
   display: inline-flex;
   padding: 4px;
-  background: #EDF2F0;
-  border: 1px solid #D7E3DF;
+  background: var(--segmented-bg);
+  border: 1px solid var(--segmented-border);
   border-radius: 10px;
   gap: 4px;
 }
@@ -697,29 +922,29 @@ svg {
   font-weight: 500;
   color: var(--ink);
   background: var(--surface);
-  border: 1px solid #CBD8D4;
+  border: 1px solid var(--control-border);
   border-radius: 10px;
   transition: border-color var(--transition), box-shadow var(--transition);
 }
 
 .key-input::placeholder {
-  color: #96A5A1;
+  color: var(--placeholder);
 }
 
 .key-input:hover {
-  border-color: #9FB5AE;
+  border-color: var(--control-border-hover);
 }
 
 .key-input:focus {
   outline: none;
-  border-color: #8FB5A8;
-  box-shadow: 0 0 0 3px rgba(31, 106, 90, 0.06);
+  border-color: var(--field-border-focus);
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 .shift-control {
   display: inline-flex;
   align-items: stretch;
-  border: 1px solid #CBD8D4;
+  border: 1px solid var(--control-border);
   border-radius: 10px;
   background: var(--surface);
   overflow: hidden;
@@ -733,18 +958,18 @@ svg {
   justify-content: center;
   font-size: 18px;
   color: var(--ink-muted);
-  background: #F7FAF9;
+  background: var(--field-bg);
   transition: all var(--transition);
   flex-shrink: 0;
 }
 
 .shift-btn:hover {
-  background: #EEF4F2;
+  background: var(--shift-btn-hover);
   color: var(--accent);
 }
 
 .shift-btn:active {
-  background: #E6EFEC;
+  background: var(--shift-btn-active);
 }
 
 .shift-input {
@@ -754,8 +979,8 @@ svg {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   border: none;
-  border-left: 1px solid #DCE6E3;
-  border-right: 1px solid #DCE6E3;
+  border-left: 1px solid var(--field-border);
+  border-right: 1px solid var(--field-border);
   background: var(--surface);
   color: var(--ink);
   padding: 0 4px;
@@ -771,7 +996,7 @@ svg {
 
 .shift-input:focus {
   outline: none;
-  background: #FAFCFC;
+  background: var(--subtle-bg);
 }
 
 /* Swap / action */
@@ -789,15 +1014,15 @@ svg {
   font-weight: 600;
   color: var(--accent);
   background: var(--accent-pale);
-  border: 1px solid #C6DAD4;
+  border: 1px solid var(--ghost-border);
   border-radius: 10px;
   transition: all var(--transition);
   white-space: nowrap;
 }
 
 .swap-btn:hover {
-  background: #DCEDEA;
-  border-color: #AFC9C1;
+  background: var(--swap-hover-bg);
+  border-color: var(--ghost-hover-border);
 }
 
 .swap-btn:active {
@@ -828,7 +1053,7 @@ svg {
   height: 16px;
   flex-shrink: 0;
   margin-top: 3px;
-  color: #7FA99D;
+  color: var(--hint-icon);
 }
 
 .hint-link {
@@ -837,7 +1062,7 @@ svg {
   font-weight: 600;
   color: var(--accent);
   text-decoration: none;
-  border-bottom: 1px solid #BBD5CD;
+  border-bottom: 1px solid var(--link-border);
   padding-bottom: 1px;
   white-space: nowrap;
   transition: all var(--transition);
@@ -846,7 +1071,7 @@ svg {
 
 .hint-link:hover {
   color: var(--accent-hover);
-  border-bottom-color: #7FA99D;
+  border-bottom-color: var(--hint-icon);
 }
 
 /* ===========================================
@@ -875,7 +1100,7 @@ svg {
 }
 
 .method-info-toggle:hover {
-  background: #FAFCFB;
+  background: var(--subtle-bg);
 }
 
 .method-info-toggle-left {
@@ -909,7 +1134,7 @@ svg {
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #6A8F86;
+  color: var(--intro-kicker);
 }
 
 .method-info-title {
@@ -955,7 +1180,7 @@ svg {
   margin: 18px 0 0;
   font-size: 15px;
   line-height: 1.8;
-  color: #4C5E5B;
+  color: var(--body-soft);
   max-width: 860px;
 }
 
@@ -967,8 +1192,8 @@ svg {
 }
 
 .method-info-card {
-  background: #F8FAFA;
-  border: 1px solid #E3EBE9;
+  background: var(--info-card-bg);
+  border: 1px solid var(--info-card-border);
   border-radius: 10px;
   padding: 18px 18px 16px;
   min-width: 0;
@@ -980,7 +1205,7 @@ svg {
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #607270;
+  color: var(--tag-ink);
 }
 
 .method-info-example {
@@ -1006,9 +1231,9 @@ svg {
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #5E6F6C;
-  background: #EEF2F1;
-  border: 1px solid #DEE7E4;
+  color: var(--tag-ink);
+  background: var(--tag-bg);
+  border: 1px solid var(--tag-border);
   border-radius: 5px;
   flex-shrink: 0;
 }
@@ -1016,7 +1241,7 @@ svg {
 .example-tag-out {
   color: var(--accent);
   background: var(--accent-pale);
-  border-color: #D3E5DF;
+  border-color: var(--accent-border);
 }
 
 .example-text {
@@ -1033,7 +1258,7 @@ svg {
 .example-arrow {
   width: 18px;
   height: 18px;
-  color: #8AA7A0;
+  color: var(--arrow);
   margin-left: 22px;
   flex-shrink: 0;
 }
@@ -1041,7 +1266,7 @@ svg {
 .method-info-notes {
   margin: 0;
   padding-left: 18px;
-  color: #4F615E;
+  color: var(--notes-ink);
   font-size: 14px;
   line-height: 1.75;
 }
@@ -1057,10 +1282,10 @@ svg {
   gap: 12px;
   font-size: 13px;
   line-height: 1.75;
-  color: #55706A;
+  color: var(--tip-ink);
   padding: 14px 16px;
-  background: #F3F8F6;
-  border: 1px solid #DCEAE6;
+  background: var(--tip-bg);
+  border: 1px solid var(--tip-border);
   border-radius: 8px;
 }
 
@@ -1077,8 +1302,8 @@ svg {
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--accent);
-  background: #E7F2EE;
-  border: 1px solid #CFE2DB;
+  background: var(--pill-success-bg);
+  border: 1px solid var(--accent-border);
   border-radius: 5px;
   flex-shrink: 0;
   margin-top: 1px;
@@ -1089,8 +1314,8 @@ svg {
    =========================================== */
 .copy-btn {
   padding: 7px 14px;
-  background: #F6FAF9;
-  border: 1px solid #D5E3DF;
+  background: var(--copy-bg);
+  border: 1px solid var(--copy-border);
   color: var(--accent);
   font-size: 13px;
   font-weight: 600;
@@ -1099,19 +1324,19 @@ svg {
 
 .copy-btn:hover {
   background: var(--accent-pale);
-  border-color: #BBD3CC;
+  border-color: var(--hover-border);
   color: var(--accent-hover);
 }
 
 .copy-btn .icon-check {
   display: none;
-  color: #2E7D66;
+  color: var(--success-ink);
 }
 
 .copy-btn.is-copied {
-  background: #EAF5F1;
-  border-color: #B9D9CD;
-  color: #25735D;
+  background: var(--success-bg);
+  border-color: var(--success-border);
+  color: var(--success-ink-strong);
 }
 
 .copy-btn.is-copied .icon-copy {
@@ -1129,7 +1354,7 @@ svg {
   gap: 10px;
   font-size: 13px;
   line-height: 1.6;
-  color: #68807A;
+  color: var(--status-ink);
   min-height: 20px;
 }
 
@@ -1137,22 +1362,22 @@ svg {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #9CB8AE;
+  background: var(--status-dot);
   flex-shrink: 0;
   margin-top: 7px;
   transition: background-color var(--transition);
 }
 
 .status-line.is-error {
-  color: #A44E4E;
+  color: var(--error-ink);
 }
 
 .status-line.is-error .status-dot {
-  background: #D08A8A;
+  background: var(--error-dot);
 }
 
 .status-line.is-ok .status-dot {
-  background: #6BAA93;
+  background: var(--ok-dot);
 }
 
 /* ===========================================
@@ -1181,16 +1406,16 @@ svg {
 
 .footer-brand {
   font-weight: 700;
-  color: #3E4E4C;
+  color: var(--footer-brand);
 }
 
 .footer-sep {
-  color: #A8B8B4;
+  color: var(--footer-sep);
 }
 
 .footer-right {
   margin: 0;
-  color: #6A7A77;
+  color: var(--footer-right);
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -1261,14 +1486,14 @@ svg {
   font-weight: 600;
   color: var(--accent);
   background: transparent;
-  border: 1px solid #C6DAD4;
+  border: 1px solid var(--ghost-border);
   border-radius: 10px;
   transition: all var(--transition);
 }
 
 .ghost-btn:hover {
   background: var(--accent-pale);
-  border-color: #AFC9C1;
+  border-color: var(--ghost-hover-border);
 }
 
 .ghost-btn svg {
@@ -1296,8 +1521,8 @@ svg {
 }
 
 .method-card.is-highlighted {
-  border-color: #B9D2CA;
-  box-shadow: 0 0 0 3px rgba(31, 106, 90, 0.06), 0 8px 20px rgba(31, 106, 90, 0.06);
+  border-color: var(--focus-ring-border);
+  box-shadow: 0 0 0 3px var(--focus-ring), 0 8px 20px var(--focus-ring);
 }
 
 .method-card-head {
@@ -1319,7 +1544,7 @@ svg {
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #7A9490;
+  color: var(--card-index);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1340,9 +1565,9 @@ svg {
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #5F746F;
-  background: #F3F7F6;
-  border: 1px solid #DFE8E5;
+  color: var(--badge-ink);
+  background: var(--badge-bg);
+  border: 1px solid var(--badge-border);
   border-radius: 999px;
   white-space: nowrap;
   flex-shrink: 0;
@@ -1351,22 +1576,49 @@ svg {
 .method-card-badge.is-key {
   color: var(--accent);
   background: var(--accent-pale);
-  border-color: #CFE2DB;
+  border-color: var(--accent-border);
 }
 
 .method-card-desc {
   margin: 0;
   font-size: 14px;
   line-height: 1.8;
-  color: #4C5E5B;
+  color: var(--body-soft);
 }
 
 .method-card-example {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 10px;
   margin-top: 18px;
   padding: 16px;
-  background: #F8FAFA;
-  border: 1px solid #E3EBE9;
+  background: var(--info-card-bg);
+  border: 1px solid var(--info-card-border);
   border-radius: 10px;
+}
+
+.example-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--intro-kicker);
+}
+
+.method-card-example code {
+  font-family: 'JetBrains Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 12px;
+  color: var(--ink);
+  word-break: break-word;
+}
+
+.method-card-example .example-arrow {
+  width: auto;
+  height: auto;
+  margin: 0 2px;
+  color: var(--accent);
+  font-weight: 700;
 }
 
 .method-card .example-row {
@@ -1378,7 +1630,7 @@ svg {
   padding-left: 18px;
   font-size: 13px;
   line-height: 1.75;
-  color: #566967;
+  color: var(--card-notes);
 }
 
 .method-card-notes li + li {
@@ -1408,7 +1660,7 @@ svg {
 
 .method-card-use:hover {
   background: var(--accent-pale);
-  border-color: #D5E6E1;
+  border-color: var(--use-hover-border);
 }
 
 .method-card-use svg {
@@ -1676,11 +1928,57 @@ svg {
 }
 
 .detect-card.is-high .detect-output {
-  background: #FFFFFF;
-  border-color: #C6E0D6;
-  color: #173F36;
+  background: var(--best-output-bg);
+  border-color: var(--best-output-border);
+  color: var(--best-output-ink);
 }
 
+
+.header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+.theme-btn .icon-sun { display: none; }
+html[data-theme="dark"] .theme-btn .icon-moon { display: none; }
+html[data-theme="dark"] .theme-btn .icon-sun { display: block; }
+.mini-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 8px 12px; font-size: 13px; font-weight: 600; color: var(--ink-muted); background: transparent; border: 1px solid var(--line); border-radius: 9px; transition: all var(--transition); white-space: nowrap; }
+.mini-btn:hover { color: var(--accent); border-color: var(--hover-border); background: var(--nav-hover-bg); }
+.mini-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+html[data-theme="dark"] .mini-btn:hover { background: var(--accent-pale); border-color: var(--hover-border); }
+.panel-actions { display: inline-flex; align-items: center; gap: 6px; }
+.file-input-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,1px,1px); white-space: nowrap; border: 0; }
+.small-check { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-muted); cursor: pointer; user-select: none; margin-top: 6px; }
+.small-check input { width: 16px; height: 16px; accent-color: var(--accent); }
+.shift-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.shift-presets { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+.preset-btn { min-width: 34px; min-height: 34px; padding: 0 8px; font-size: 12px; font-weight: 600; color: var(--ink-muted); background: var(--surface-alt); border: 1px solid var(--line); border-radius: 8px; }
+.preset-btn:hover { color: var(--accent); border-color: var(--hover-border); background: var(--nav-hover-bg); }
+html[data-theme="dark"] .preset-btn:hover { background: var(--accent-pale); border-color: var(--hover-border); }
+.key-input-wrap { display: flex; align-items: center; gap: 8px; min-width: 260px; }
+.key-input-wrap .key-input { flex: 1; min-width: 0; }
+.key-actions { display: inline-flex; gap: 6px; flex-shrink: 0; }
+.icon-btn-sm { width: 38px; height: 38px; display: inline-flex; align-items: center; justify-content: center; color: var(--ink-muted); background: transparent; border: 1px solid var(--line-light); border-radius: 8px; cursor:pointer; }
+.icon-btn-sm:hover { color: var(--accent); border-color: var(--hover-border); background: var(--nav-hover-bg); }
+.icon-btn-sm svg { width: 17px; height: 17px; }
+html[data-theme="dark"] .icon-btn-sm:hover { background: var(--accent-pale); border-color: var(--hover-border); }
+.io-submeta { margin-top: 10px; font-size: 12px; color: var(--ink-soft); display: flex; gap: 12px; flex-wrap: wrap; }
+.detect-filters { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+.filter-pill { min-height: 34px; padding: 6px 12px; font-size: 12px; font-weight: 600; color: var(--ink-muted); background: var(--surface-alt); border: 1px solid var(--line); border-radius: 999px; cursor:pointer; }
+.filter-pill:hover { color: var(--accent); border-color: var(--hover-border); }
+.filter-pill.is-active { color: var(--accent); background: var(--accent-pale); border-color: var(--hover-border); }
+.notice-info { margin: 14px 0 0; padding: 10px 12px; font-size: 12px; line-height: 1.6; color: var(--tip-ink); background: var(--tip-bg); border: 1px solid var(--tip-border); border-radius: 8px; }
+
+/* Share dialog */
+.share-dialog { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 20px; }
+.share-dialog[hidden] { display: none; }
+.share-backdrop { position: absolute; inset: 0; background: rgba(10, 18, 16, 0.6); backdrop-filter: blur(3px); }
+.share-card { position: relative; width: min(560px, 100%); padding: 24px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-lg); }
+.share-card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.share-title { margin: 0; font-size: 18px; font-weight: 700; color: var(--ink); }
+.share-desc { margin: 0 0 18px; font-size: 13px; line-height: 1.65; color: var(--ink-muted); }
+.share-label { display: block; margin-bottom: 8px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--intro-kicker); }
+.share-link-input { width: 100%; min-height: 44px; padding: 10px 12px; font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace; font-size: 12px; color: var(--ink); background: var(--field-bg); border: 1px solid var(--field-border); border-radius: 9px; }
+.share-link-input:focus { outline: none; border-color: var(--field-border-focus); box-shadow: 0 0 0 3px var(--focus-ring); }
+.share-hint { margin: 10px 0 0; font-size: 12px; line-height: 1.6; color: var(--warn-ink); background: var(--warn-bg); border: 1px solid var(--warn-border); border-radius: 8px; padding: 8px 10px; }
+.share-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+.share-copy-btn { min-height: 40px; font-size: 13px; }
 /* ===========================================
    HINT ACTIONS
    =========================================== */
@@ -1733,7 +2031,7 @@ svg {
   padding: 10px 18px;
   font-size: 14px;
   font-weight: 600;
-  color: #FFFFFF;
+  color: var(--on-accent);
   background: var(--accent);
   border: 1px solid var(--accent-hover);
   border-radius: 10px;
@@ -1758,7 +2056,7 @@ svg {
   margin: 14px 2px 0;
   font-size: 13px;
   line-height: 1.6;
-  color: #68807A;
+  color: var(--status-ink);
   display: flex;
   align-items: center;
   gap: 9px;
@@ -1769,7 +2067,7 @@ svg {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #9CB8AE;
+  background: var(--status-dot);
   flex-shrink: 0;
 }
 
@@ -1806,7 +2104,7 @@ svg {
 .detect-empty,
 .detect-note {
   background: var(--surface);
-  border: 1px dashed #C9D9D4;
+  border: 1px dashed var(--dashed-border);
   border-radius: var(--radius);
   padding: 28px 24px;
   text-align: center;
@@ -1819,7 +2117,7 @@ svg {
   width: 34px;
   height: 34px;
   margin: 0 auto 12px;
-  color: #8FB5A8;
+  color: var(--field-border-focus);
 }
 
 .detect-empty strong {
@@ -1848,13 +2146,13 @@ svg {
 }
 
 .detect-card.is-high {
-  border-color: #9FC8BA;
+  border-color: var(--card-high-border);
   border-left: 4px solid var(--accent);
-  background: linear-gradient(180deg, #F3FAF7 0%, #FFFFFF 42%);
+  background: linear-gradient(180deg, var(--card-high-top) 0%, var(--card-high-bottom) 42%);
 }
 
 .detect-card.is-top.is-high {
-  box-shadow: 0 0 0 3px rgba(31, 106, 90, 0.07), 0 8px 22px rgba(31, 106, 90, 0.08);
+  box-shadow: 0 0 0 3px var(--focus-ring), 0 8px 22px rgba(31, 106, 90, 0.08);
 }
 
 .detect-best-banner {
@@ -1867,7 +2165,7 @@ svg {
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #FFFFFF;
+  color: var(--on-accent);
   background: var(--accent);
   border-radius: 6px;
 }
@@ -1920,9 +2218,9 @@ svg {
 }
 
 .detect-confidence.is-high {
-  color: #FFFFFF;
-  background: #2C816D;
-  border: 1px solid #256E5D;
+  color: var(--on-accent);
+  background: var(--conf-high-bg);
+  border: 1px solid var(--conf-high-border);
   box-shadow: 0 1px 3px rgba(31, 106, 90, 0.18);
 }
 
@@ -1933,15 +2231,168 @@ svg {
 }
 
 .detect-confidence.is-medium {
-  color: #786A32;
-  background: #F8F4E6;
-  border: 1px solid #E7DFC4;
+  color: var(--conf-medium-ink);
+  background: var(--conf-medium-bg);
+  border: 1px solid var(--conf-medium-border);
 }
 
 .detect-confidence.is-low {
-  color: #667471;
-  background: #F2F6F5;
-  border: 1px solid #E0E9E6;
+  color: var(--conf-low-ink);
+  background: var(--conf-low-bg);
+  border: 1px solid var(--conf-low-border);
+}
+
+/* Caesar rotations explorer */
+.detect-rotations {
+  margin-top: 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.detect-rotations summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.detect-rotations summary::-webkit-details-marker { display: none; }
+
+.detect-rotations summary::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid var(--accent);
+  border-bottom: 2px solid var(--accent);
+  transform: rotate(-45deg);
+  transition: transform var(--transition);
+  flex-shrink: 0;
+}
+
+.detect-rotations[open] summary::before { transform: rotate(45deg); }
+
+.detect-rotations-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 0 16px 12px;
+  border-bottom: 1px solid var(--line-light);
+}
+
+.detect-rotations-hint {
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.detect-rot-alphabets {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  background: var(--segmented-bg);
+  border: 1px solid var(--segmented-border);
+  border-radius: 8px;
+}
+
+.detect-rot-alpha-btn {
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+
+.detect-rot-alpha-btn:hover { color: var(--ink); }
+
+.detect-rot-alpha-btn.is-active {
+  color: var(--accent);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.detect-rotations-box {
+  display: grid;
+  gap: 6px;
+  padding: 12px 16px 16px;
+  max-height: 380px;
+  overflow-y: auto;
+}
+
+.detect-rot-row {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 9px 12px;
+  text-align: left;
+  background: var(--subtle-bg);
+  border: 1px solid var(--line-light);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+
+.detect-rot-row:hover {
+  border-color: var(--hover-border);
+  background: var(--accent-pale);
+}
+
+.detect-rot-row.is-readable {
+  background: var(--success-bg);
+  border-color: var(--success-border);
+}
+
+.detect-rot-n {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 8px;
+  font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--accent);
+  background: var(--accent-pale);
+  border: 1px solid var(--accent-border);
+  border-radius: 6px;
+}
+
+.detect-rot-row.is-readable .detect-rot-n {
+  color: var(--on-accent);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.detect-rot-out {
+  font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--ink);
+  word-break: break-word;
+  min-width: 0;
+}
+
+.detect-rot-tag {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--success-ink-strong);
+  white-space: nowrap;
 }
 
 .detect-output {
@@ -1951,8 +2402,8 @@ svg {
   font-size: 13px;
   line-height: 1.8;
   color: var(--ink);
-  background: #F7FAF9;
-  border: 1px solid #E2ECE9;
+  background: var(--field-bg);
+  border: 1px solid var(--conf-output-border);
   border-radius: 9px;
   white-space: pre-wrap;
   word-break: break-word;
@@ -1990,14 +2441,14 @@ svg {
   font-weight: 600;
   color: var(--accent);
   background: var(--accent-pale);
-  border: 1px solid #D1E3DD;
+  border: 1px solid var(--small-btn-border);
   border-radius: 8px;
   transition: all var(--transition);
 }
 
 .detect-small-btn:hover {
-  background: #D9EBE5;
-  border-color: #B4D1C8;
+  background: var(--small-btn-hover-bg);
+  border-color: var(--small-btn-hover-border);
 }
 
 .detect-small-btn svg {
@@ -2063,10 +2514,20 @@ svg {
             <span>Cómo funcionan</span>
           </button>
         </nav>
-        <p class="header-note">
-          <span class="dot" aria-hidden="true"></span>
-          <span class="header-note-text">Local en tu navegador</span>
-        </p>
+        <div class="header-actions">
+          <button type="button" class="icon-btn theme-btn" id="themeToggleBtn" title="Cambiar tema" aria-label="Cambiar a modo oscuro" aria-pressed="false">
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8 6 18M18 6l1.8-1.8"/></svg>
+          </button>
+          <button type="button" class="mini-btn" id="shareBtn" title="Copiar un enlace con esta configuración">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.1 0l3.5-3.5a5 5 0 0 0-7.1-7.1l-2 2"/><path d="M14 11a5 5 0 0 0-7.1 0L3.4 14.5a5 5 0 1 0 7.1 7.1l2-2"/></svg>
+            <span id="shareBtnText">Compartir</span>
+          </button>
+          <p class="header-note">
+            <span class="dot" aria-hidden="true"></span>
+            <span class="header-note-text">Local en tu navegador</span>
+          </p>
+        </div>
       </div>
     </header>
 
@@ -2076,14 +2537,14 @@ svg {
         <section class="intro intro-tool">
           <div class="intro-copy">
             <p class="eyebrow">Cifra · Descifra · Transforma</p>
-            <h1>Convierte texto encriptado a <span class="accent">texto normal</span>.</h1>
-            <p class="lede">Elige un método, escribe tu mensaje y obtén el resultado al instante. Todo ocurre en tu navegador.</p>
+            <h1>Cifra y descifra mensajes <span class="accent">al instante</span>.</h1>
+            <p class="lede">Elige un método, escribe tu mensaje y obtén el resultado al momento. Todo ocurre en tu navegador, sin enviar tu texto a ningún sitio.</p>
           </div>
           <div class="intro-aside" aria-hidden="true">
             <div class="intro-aside-card">
               <p class="intro-aside-label">Métodos disponibles</p>
-              <p class="intro-aside-value">10</p>
-              <p class="intro-aside-sub">de César a Vigenère, Morse y más</p>
+              <p class="intro-aside-value" id="methodsCountValue">15</p>
+              <p class="intro-aside-sub">cifrado, codificación y más</p>
             </div>
           </div>
         </section>
@@ -2094,16 +2555,25 @@ svg {
               <label class="control-label" for="methodSelect">Método</label>
               <div class="select-wrap">
                 <select id="methodSelect" class="select">
-                  <option value="caesar">Cifrado César</option>
-                  <option value="vigenere">Cifrado Vigenère</option>
-                  <option value="rot13">ROT13</option>
-                  <option value="atbash">Atbash</option>
-                  <option value="base64">Base64</option>
-                  <option value="binary">Binario</option>
-                  <option value="hex">Hexadecimal</option>
-                  <option value="morse">Código Morse</option>
-                  <option value="url">URL (percent-encoding)</option>
-                  <option value="reverse">Invertir texto</option>
+                  <optgroup label="Cifrado (con secreto)">
+                    <option value="caesar">Cifrado César</option>
+                    <option value="vigenere">Cifrado Vigenère</option>
+                    <option value="xor">XOR con clave</option>
+                    <option value="rot13">ROT13</option>
+                    <option value="atbash">Atbash</option>
+                    <option value="railfence">Rail Fence (zigzag)</option>
+                    <option value="rot47">ROT47</option>
+                  </optgroup>
+                  <optgroup label="Codificación (cambia el formato)">
+                    <option value="base64">Base64</option>
+                    <option value="base32">Base32</option>
+                    <option value="binary">Binario</option>
+                    <option value="hex">Hexadecimal</option>
+                    <option value="morse">Código Morse</option>
+                    <option value="url">URL (percent-encoding)</option>
+                    <option value="a1z26">A1Z26 (letras ↔ números)</option>
+                    <option value="reverse">Invertir texto</option>
+                  </optgroup>
                 </select>
                 <span class="select-caret" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m6 9 6 6 6-6"/></svg>
@@ -2133,16 +2603,45 @@ svg {
 
             <div class="control-group shift-group" id="shiftGroup">
               <label class="control-label" for="shiftInput">Desplazamiento</label>
-              <div class="shift-control">
-                <button type="button" class="shift-btn" id="shiftDown" aria-label="Reducir desplazamiento">−</button>
-                <input type="number" id="shiftInput" class="shift-input" value="3" min="-25" max="25" aria-label="Valor de desplazamiento">
-                <button type="button" class="shift-btn" id="shiftUp" aria-label="Aumentar desplazamiento">+</button>
+              <div class="shift-row">
+                <div class="shift-control">
+                  <button type="button" class="shift-btn" id="shiftDown" aria-label="Reducir desplazamiento">−</button>
+                  <input type="number" id="shiftInput" class="shift-input" value="3" min="-25" max="25" aria-label="Valor de desplazamiento">
+                  <button type="button" class="shift-btn" id="shiftUp" aria-label="Aumentar desplazamiento">+</button>
+                </div>
+                <div class="shift-presets" aria-label="Desplazamientos rápidos">
+                  <button type="button" class="preset-btn" data-shift="1">+1</button>
+                  <button type="button" class="preset-btn" data-shift="3">+3</button>
+                  <button type="button" class="preset-btn" data-shift="13">+13</button>
+                </div>
               </div>
+              <label class="small-check"><input type="checkbox" id="spanishAlphaToggle"> <span>Incluir Ñ (alfabeto español, 27 letras)</span></label>
             </div>
 
             <div class="control-group key-group is-hidden" id="keyGroup">
-              <label class="control-label" for="keyInput">Palabra clave</label>
-              <input type="text" id="keyInput" class="key-input" value="CLAVE" placeholder="Escribe la clave..." autocomplete="off" spellcheck="false" aria-label="Palabra clave para Vigenère">
+              <label class="control-label" for="keyInput" id="keyLabel">Clave secreta</label>
+              <div class="key-input-wrap">
+                <input type="text" id="keyInput" class="key-input" value="CLAVE" placeholder="Escribe la clave..." autocomplete="off" spellcheck="false" aria-label="Clave secreta">
+                <div class="key-actions">
+                  <button type="button" class="icon-btn-sm" id="toggleKeyVisibilityBtn" title="Mostrar/ocultar clave" aria-label="Mostrar clave">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.8"/></svg>
+                  </button>
+                  <button type="button" class="icon-btn-sm" id="randomKeyBtn" title="Generar clave aleatoria" aria-label="Generar clave aleatoria">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.6-8.6c.8-1.1 2-1.7 3.3-1.7H22"/><path d="m18 2 4 4-4 4"/><path d="M2 6h1.9c1.3 0 2.5.6 3.3 1.7l1.1 1.3M22 18h-5.4c-1.3 0-2.5-.6-3.3-1.7L12.2 15"/><path d="m18 14 4 4-4 4"/></svg>
+                  </button>
+                </div>
+              </div>
+              <p class="key-help" id="keyHelp">Solo se usan las letras (A-Z).</p>
+            </div>
+
+            <div class="control-group key-group is-hidden" id="railGroup">
+              <label class="control-label" for="railInput">Rieles</label>
+              <div class="shift-control">
+                <button type="button" class="shift-btn" id="railDown" aria-label="Reducir rieles">−</button>
+                <input type="number" id="railInput" class="shift-input" value="3" min="2" max="10" aria-label="Número de rieles">
+                <button type="button" class="shift-btn" id="railUp" aria-label="Aumentar rieles">+</button>
+              </div>
+              <p class="key-help">Número de líneas del zigzag (2 o más).</p>
             </div>
 
             <div class="control-group action-group">
@@ -2159,6 +2658,7 @@ svg {
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
             <span id="methodHintText">Desplaza cada letra un número fijo de posiciones en el alfabeto.</span>
             <span class="hint-actions">
+              <button type="button" class="hint-link" id="loadExampleBtn">Cargar ejemplo</button>
               <button type="button" class="hint-link" id="openDetectBtn">No sé el método</button>
               <button type="button" class="hint-link" id="openMethodGuideBtn">Ver cómo funciona</button>
             </span>
@@ -2175,12 +2675,22 @@ svg {
                 </label>
                 <div class="panel-meta">
                   <span id="inputCount" class="char-count">0 caracteres</span>
-                  <button type="button" class="icon-btn" id="clearBtn" title="Limpiar texto" aria-label="Limpiar texto">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
-                  </button>
+                  <div class="panel-actions">
+                    <button type="button" class="icon-btn" id="pasteBtn" title="Pegar desde el portapapeles" aria-label="Pegar">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-1"/><rect x="9" y="3" width="6" height="4" rx="1.5"/><path d="M9 12h6M9 16h6"/></svg>
+                    </button>
+                    <button type="button" class="icon-btn" id="loadFileBtn" title="Cargar archivo .txt" aria-label="Cargar archivo">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 19h14"/></svg>
+                    </button>
+                    <button type="button" class="icon-btn" id="clearBtn" title="Limpiar texto" aria-label="Limpiar texto">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                    </button>
+                  </div>
+                  <input type="file" id="fileInput" class="file-input-hidden" accept=".txt,text/plain">
                 </div>
               </div>
               <textarea id="inputText" class="text-area" placeholder="Escribe o pega aquí tu texto..." spellcheck="false" autocomplete="off"></textarea>
+              <div class="io-submeta" id="inputStats">0 palabras · 1 línea</div>
             </div>
 
             <div class="panel panel-output">
@@ -2193,19 +2703,25 @@ svg {
                 </div>
                 <div class="panel-meta">
                   <span id="outputCount" class="char-count">0 caracteres</span>
-                  <button type="button" class="icon-btn copy-btn" id="copyBtn" title="Copiar resultado" aria-label="Copiar resultado">
-                    <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                      <rect x="9" y="9" width="11" height="11" rx="2"/>
-                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
-                    </svg>
-                    <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="m5 12 4 4 10-9"/>
-                    </svg>
-                    <span class="copy-text">Copiar</span>
-                  </button>
+                  <div class="panel-actions">
+                    <button type="button" class="icon-btn" id="downloadBtn" title="Descargar resultado como .txt" aria-label="Descargar resultado">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m8 11 4 4 4-4"/><path d="M5 19h14"/></svg>
+                    </button>
+                    <button type="button" class="icon-btn copy-btn" id="copyBtn" title="Copiar resultado" aria-label="Copiar resultado">
+                      <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="9" y="9" width="11" height="11" rx="2"/>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                      </svg>
+                      <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m5 12 4 4 10-9"/>
+                      </svg>
+                      <span class="copy-text">Copiar</span>
+                    </button>
+                  </div>
                 </div>
               </div>
               <textarea id="outputText" class="text-area text-area-output" placeholder="El resultado aparecerá aquí..." readonly spellcheck="false"></textarea>
+              <div class="io-submeta" id="outputStats">0 palabras · 1 línea</div>
               <p class="status-line" id="statusLine" role="status" aria-live="polite">
                 <span class="status-dot" aria-hidden="true"></span>
                 <span id="statusText">Listo para transformar.</span>
@@ -2270,7 +2786,7 @@ svg {
         </section>
 
         <div class="methods-toolbar">
-          <p class="methods-toolbar-count"><span id="methodsCount">10</span> métodos disponibles</p>
+          <p class="methods-toolbar-count"><span id="methodsCount">15</span> métodos disponibles</p>
           <button type="button" class="ghost-btn" id="backToToolBtn">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 7 5 12l5 5M5 12h14"/></svg>
             <span>Volver al transcriptor</span>
@@ -2286,8 +2802,8 @@ svg {
       <div class="view view-detect is-hidden" id="view-detect">
         <section class="intro">
           <p class="eyebrow">Modo detective</p>
-          <h1>No sabes cómo está <span class="accent">cifrado</span>?</h1>
-          <p class="lede">Pega el texto y probaremos automáticamente distintos métodos y desplazamientos para encontrar el mensaje original. También funciona con combinaciones (por ejemplo, Base64 + César).</p>
+          <h1>¿No sabes cómo está <span class="accent">cifrado</span>?</h1>
+          <p class="lede">Pega el texto y probaremos automáticamente distintos métodos y desplazamientos para encontrar el mensaje original. También funciona con combinaciones (por ejemplo, Base64 + César). Los resultados son orientativos.</p>
         </section>
 
         <div class="detect-layout">
@@ -2312,13 +2828,21 @@ svg {
               <div class="detect-option-field">
                 <label class="control-label" for="detectKeyInput">Clave opcional (para Vigenère / XOR)</label>
                 <input type="text" id="detectKeyInput" class="key-input" placeholder="Ej.: CLAVE (déjalo vacío para no probar clave)" autocomplete="off" spellcheck="false">
+
+                <p class="key-help">XOR solo se prueba en el detector cuando indicas una clave.</p>
               </div>
               <button type="button" class="detect-run-btn" id="detectRunBtn">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
                 <span>Analizar texto</span>
               </button>
             </div>
+            <div class="detect-filters" aria-label="Filtro de resultados">
+              <button type="button" class="filter-pill is-active" data-detect-filter="all">Todos</button>
+              <button type="button" class="filter-pill" data-detect-filter="cipher">Solo cifrados</button>
+              <button type="button" class="filter-pill" data-detect-filter="encoding">Solo codificaciones</button>
+            </div>
             <p class="detect-progress" id="detectProgress" role="status" aria-live="polite">Pulsa «Analizar texto» cuando termines de escribir o pegar el mensaje.</p>
+            <p class="notice-info">Cifra y descifra mensajes con los métodos disponibles; si no sabes cuál se usó, pulsa «Analizar texto».</p>
           </div>
 
           <div class="detect-results-wrap">
@@ -2332,6 +2856,24 @@ svg {
       </div>
     </main>
 
+    <div class="share-dialog" id="shareDialog" hidden>
+      <div class="share-backdrop" id="shareBackdrop"></div>
+      <div class="share-card" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+        <div class="share-card-head">
+          <h2 class="share-title" id="shareTitle">Compartir configuración</h2>
+          <button type="button" class="icon-btn" id="shareCloseBtn" aria-label="Cerrar">✕</button>
+        </div>
+        <p class="share-desc" id="shareDesc">Este enlace abre la web con el mismo método y los mismos ajustes. No incluye tu texto.</p>
+        <label class="share-label" for="shareLinkInput">Enlace</label>
+        <input type="text" class="share-link-input" id="shareLinkInput" readonly spellcheck="false">
+        <p class="share-hint" id="shareHint" hidden></p>
+        <div class="share-actions">
+          <button type="button" class="detect-run-btn share-copy-btn" id="shareCopyBtn">Copiar enlace</button>
+          <button type="button" class="mini-btn" id="shareCancelBtn">Cerrar</button>
+        </div>
+      </div>
+    </div>
+
     <footer class="site-footer">
       <p class="footer-left">
         <span class="footer-brand">CriptoTexto</span>
@@ -2344,7 +2886,7 @@ svg {
           <strong id="visitCount">0</strong>
           <span id="visitLabel">visitas</span>
         </span>
-        <span>Tu texto no sale de esta página: se procesa en tu navegador.</span>
+        <span>Tu texto no sale de esta página. Cifra y descifra mensajes en tu navegador, sin enviarlos a ningún servidor.</span>
       </p>
     </footer>
   </div>
@@ -2407,6 +2949,23 @@ svg {
   const detectResults = document.getElementById('detectResults');
   const detectResultsCount = document.getElementById('detectResultsCount');
   const detectResultsWrap = document.querySelector('.detect-results-wrap');
+  const themeToggleBtn = document.getElementById('themeToggleBtn');
+  const shareBtn = document.getElementById('shareBtn');
+  const shareBtnText = document.getElementById('shareBtnText');
+  const pasteBtn = document.getElementById('pasteBtn');
+  const loadFileBtn = document.getElementById('loadFileBtn');
+  const fileInput = document.getElementById('fileInput');
+  const downloadBtn = document.getElementById('downloadBtn');
+  const loadExampleBtn = document.getElementById('loadExampleBtn');
+  const toggleKeyVisibilityBtn = document.getElementById('toggleKeyVisibilityBtn');
+  const randomKeyBtn = document.getElementById('randomKeyBtn');
+  const railGroup = document.getElementById('railGroup');
+  const railInput = document.getElementById('railInput');
+  const railDown = document.getElementById('railDown');
+  const railUp = document.getElementById('railUp');
+  const spanishAlphaToggle = document.getElementById('spanishAlphaToggle');
+  const detectFilterBtns = Array.from(document.querySelectorAll('[data-detect-filter]'));
+  const methodsCountValue = document.getElementById('methodsCountValue');
 
   // -----------------------------
   // Method metadata
@@ -2414,1430 +2973,1591 @@ svg {
   const METHODS = {
     caesar: {
       name: 'Cifrado César',
+      kind: 'cipher',
       hint: 'Desplaza cada letra un número fijo de posiciones en el alfabeto. Los números y símbolos no cambian.',
-      description: 'El cifrado César desplaza cada letra del alfabeto un número fijo de posiciones. Por ejemplo, con un desplazamiento de 3, la A se convierte en D, la B en E y así sucesivamente. Al llegar al final del alfabeto, vuelve a empezar. Para descifrar, se aplica el mismo desplazamiento en sentido contrario.',
-      exampleIn: 'HOLA',
-      exampleOut: 'KROD',
-      notes: [
-        'Solo cambia las letras (A-Z). Números, espacios y signos se mantienen igual.',
-        'Respeta mayúsculas y minúsculas.',
-        'El desplazamiento puede ir de -25 a 25.'
-      ],
-      tip: 'Usa "Intercambiar" para pasar el resultado como entrada y probar el descifrado al instante.',
-      supportsDirection: true,
-      usesShift: true,
-      usesKey: false,
-      encodeLabel: 'Cifrar',
-      decodeLabel: 'Descifrar',
-      inputEncode: 'Texto original',
-      outputEncode: 'Texto cifrado',
-      inputDecode: 'Texto cifrado',
-      outputDecode: 'Texto descifrado'
+      description: 'El cifrado César desplaza cada letra del alfabeto un número fijo de posiciones. Por ejemplo, con desplazamiento 3, la A se convierte en D. Al llegar al final del alfabeto, vuelve a empezar. Para descifrar, se aplica el desplazamiento en sentido contrario. Es un cifrado (usa un “secreto”: el desplazamiento), pero es muy fácil de romper.',
+      exampleIn: 'HOLA MUNDO',
+      exampleOut: 'KROD PXQGR',
+      notes: ['Solo cambian las letras (A-Z).', 'Los números, espacios y signos de puntuación se mantienen igual.', 'Puedes usar desplazamientos negativos.', 'Con "Incluir Ñ" usa el alfabeto español de 27 letras.'],
+      tip: 'Prueba a cambiar el desplazamiento con el control +/− para ver cómo varía el resultado en tiempo real.',
+      canDecode: true, usesShift: true, usesKey: false
     },
     vigenere: {
       name: 'Cifrado Vigenère',
+      kind: 'cipher',
       hint: 'Cifra usando una palabra clave: cada letra de la clave indica cuánto se desplaza cada letra del mensaje.',
-      description: 'El cifrado Vigenère es una mejora del César que usa una palabra clave en lugar de un solo número. Cada letra de la clave indica un desplazamiento (A = 0, B = 1, C = 2...). La clave se repite a lo largo del mensaje. Para descifrar, se resta el desplazamiento de la clave en vez de sumarlo.',
-      exampleIn: 'HOLA  (clave: CLAVE)',
-      exampleOut: 'JZLV',
-      notes: [
-        'Debes introducir una palabra clave (solo se usan sus letras).',
-        'La clave se repite automáticamente para cubrir todo el texto.',
-        'Los números, espacios y símbolos no cambian y no consumen letras de la clave.'
-      ],
-      tip: 'Usa una clave fácil de recordar. La misma clave sirve para cifrar y para descifrar (cambiando la dirección).',
-      supportsDirection: true,
-      usesShift: false,
-      usesKey: true,
-      encodeLabel: 'Cifrar',
-      decodeLabel: 'Descifrar',
-      inputEncode: 'Texto original',
-      outputEncode: 'Texto cifrado',
-      inputDecode: 'Texto cifrado',
-      outputDecode: 'Texto descifrado'
+      description: 'Vigenère usa una palabra clave en lugar de un solo número. Cada letra de la clave indica un desplazamiento (A = 0, B = 1...). La clave se repite a lo largo del mensaje. Es un cifrado (usa secreto), no una codificación.',
+      exampleIn: 'HOLA MUNDO (clave: CLAVE)',
+      exampleOut: 'JZLV QWYDJ',
+      notes: ['Solo se usan las letras de la clave (A-Z).', 'La clave se repite automáticamente.', 'Los números, espacios y símbolos no cambian y no consumen letras de la clave.'],
+      tip: 'Usa una clave fácil de recordar. La misma clave sirve para cifrar y para descifrar.',
+      canDecode: true, usesShift: false, usesKey: true,
+      keyLabel: 'Palabra clave', keyPlaceholder: 'Escribe la clave...', keyHelp: 'Solo se usan las letras (A-Z). La clave se repite a lo largo del mensaje.'
+    },
+    xor: {
+      name: 'XOR con clave',
+      kind: 'cipher',
+      hint: 'Mezcla cada carácter del mensaje con una clave mediante XOR. Reversible con la misma clave.',
+      description: 'XOR combina el mensaje y la clave byte a byte. Al aplicar la misma operación con la misma clave, recuperas el original. Al cifrar, el resultado se muestra en Base64 para poder copiarlo; al descifrar, pega ese Base64. Es un cifrado con secreto, pero esta versión simple no es segura para datos reales.',
+      exampleIn: 'Hola (clave: CLAVE)',
+      exampleOut: 'CyMtN2UuOS8yKg==',
+      notes: ['Usa cualquier texto como clave secreta.', 'La misma clave sirve para cifrar y para descifrar.', 'El resultado cifrado se muestra en Base64 para poder copiarlo.'],
+      tip: 'Útil para aprender cómo funcionan muchos cifrados por dentro, pero no para proteger datos reales.',
+      canDecode: true, usesShift: false, usesKey: true,
+      keyLabel: 'Clave secreta', keyPlaceholder: 'Escribe una clave...', keyHelp: 'Usa cualquier texto como clave. La misma clave sirve para cifrar y descifrar.'
     },
     rot13: {
       name: 'ROT13',
-      hint: 'Un caso especial de César que desplaza 13 posiciones. Aplicarlo dos veces devuelve el texto original.',
-      description: 'ROT13 es una variante del cifrado César con un desplazamiento fijo de 13 posiciones. Como el alfabeto tiene 26 letras, aplicar ROT13 una vez cifra el texto y aplicarlo una segunda vez lo devuelve a su forma original.',
+      kind: 'cipher',
+      hint: 'Caso especial de César con desplazamiento 13. Aplicarlo dos veces devuelve el original.',
+      description: 'ROT13 es un César con desplazamiento fijo de 13. Como el alfabeto tiene 26 letras, aplicarlo una vez cifra y aplicarlo otra vez descifra. Con “Incluir Ñ” usa 27 letras (desplazamiento 13 sobre 27).',
       exampleIn: 'HOLA MUNDO',
       exampleOut: 'UBYN ZHAQB',
-      notes: [
-        'El desplazamiento es siempre 13 (no se puede cambiar).',
-        'Cifrar y descifrar hacen exactamente lo mismo.',
-        'Solo afecta a las letras; lo demás queda igual.'
-      ],
-      tip: 'Es útil para ocultar spoilers o respuestas de forma rápida, sin una clave secreta.',
-      supportsDirection: true,
-      usesShift: false,
-      encodeLabel: 'Cifrar',
-      decodeLabel: 'Descifrar',
-      inputEncode: 'Texto original',
-      outputEncode: 'Texto ROT13',
-      inputDecode: 'Texto ROT13',
-      outputDecode: 'Texto original'
+      notes: ['El desplazamiento es siempre 13.', 'Cifrar y descifrar hacen lo mismo.', 'Muy usado para ocultar spoilers o respuestas.'],
+      tip: 'No necesitas elegir desplazamiento: ROT13 ya es un César fijo de 13.',
+      canDecode: true, usesShift: false, usesKey: false
     },
     atbash: {
       name: 'Atbash',
-      hint: 'Sustituye cada letra por su opuesta en el alfabeto (A ↔ Z, B ↔ Y). Es simétrico: cifrar y descifrar es lo mismo.',
-      description: 'Atbash es un cifrado por sustitución que reemplaza cada letra por su equivalente en el alfabeto invertido: la A se convierte en Z, la B en Y, la C en X, y así hasta el final. Es un método muy antiguo y simétrico.',
+      kind: 'cipher',
+      hint: 'Sustituye cada letra por su opuesta en el alfabeto (A↔Z, B↔Y). Es simétrico.',
+      description: 'Atbash reemplaza cada letra por su equivalente en el alfabeto invertido. Es un cifrado por sustitución muy antiguo y simétrico: la misma operación cifra y descifra. Con “Incluir Ñ” usa el alfabeto español.',
       exampleIn: 'HOLA',
       exampleOut: 'SLOZ',
-      notes: [
-        'Es simétrico: aplicar la misma operación descifra el mensaje.',
-        'No necesita clave ni desplazamiento.',
-        'Solo transforma letras; números y símbolos no cambian.'
-      ],
-      tip: 'Si ves un texto que parece "reflejado" letra a letra, prueba Atbash.',
-      supportsDirection: true,
-      usesShift: false,
-      encodeLabel: 'Cifrar',
-      decodeLabel: 'Descifrar',
-      inputEncode: 'Texto original',
-      outputEncode: 'Texto transformado',
-      inputDecode: 'Texto transformado',
-      outputDecode: 'Texto original'
+      notes: ['Es simétrico: aplicar dos veces devuelve el original.', 'Solo afecta a letras; números y símbolos no cambian.', 'No necesita clave ni desplazamiento.'],
+      tip: 'Si el resultado parece raro, vuelve a aplicar Atbash: recuperarás el texto original.',
+      canDecode: true, usesShift: false, usesKey: false
+    },
+    railfence: {
+      name: 'Rail Fence (zigzag)',
+      kind: 'cipher',
+      hint: 'Cifrado por transposición: escribe el texto en zigzag por “rieles” y lo lee por filas.',
+      description: 'Rail Fence no sustituye letras: las reordena. El texto se escribe en zigzag sobre varias líneas (rieles) y luego se lee línea por línea. Es un cifrado por transposición, fácil de romper pero muy didáctico.',
+      exampleIn: 'HOLA MUNDO',
+      exampleOut: 'HOUNOLAMD',
+      notes: ['El secreto es el número de rieles.', 'No cambia las letras, solo su orden.', 'Para descifrar usa el mismo número de rieles.'],
+      tip: 'Prueba con 2, 3 o 4 rieles para ver cómo cambia el patrón.',
+      canDecode: true, usesShift: false, usesKey: false, usesRail: true
     },
     base64: {
       name: 'Base64',
-      hint: 'Codifica el texto en Base64 (compatible con UTF-8). Útil para transportar datos como texto seguro.',
-      description: 'Base64 es un esquema de codificación que convierte datos (incluido texto) en una cadena formada por letras, números, "+" y "/". No es un cifrado de seguridad, sino una forma de representar datos para transportarlos con seguridad en sistemas que solo manejan texto.',
+      kind: 'encoding',
+      hint: 'Codifica el texto en Base64. Es codificación, no cifrado: no usa clave secreta.',
+      description: 'Base64 convierte datos a una cadena de letras, números, "+" y "/". Es una codificación: cambia el formato para transportarlo, pero cualquiera puede revertirlo. No protege el contenido.',
+      exampleIn: 'Hola mundo',
+      exampleOut: 'SG9sYSBtdW5kbw==',
+      notes: ['No es cifrado: cualquiera puede decodificarlo.', 'Muy usado en correos, APIs y datos embebidos.', 'El resultado puede terminar con "=" como relleno.'],
+      tip: 'Si ves una cadena terminada en = y con letras/números, puede ser Base64.',
+      canDecode: true, usesShift: false, usesKey: false
+    },
+    base32: {
+      name: 'Base32',
+      kind: 'encoding',
+      hint: 'Codifica el texto en Base32 (A-Z y 2-7). Codificación, no cifrado.',
+      description: 'Base32 representa datos usando 32 caracteres (letras A-Z y números 2-7). Es una codificación legible y sin mayúsculas/minúsculas ambiguas. No usa clave secreta: cualquiera puede revertirla.',
       exampleIn: 'Hola',
-      exampleOut: 'SG9sYQ==',
-      notes: [
-        'No es un cifrado seguro: cualquiera puede decodificarlo.',
-        'Esta herramienta lo hace compatible con acentos y caracteres UTF-8.',
-        'El resultado suele terminar en "=" o "==" como relleno.'
-      ],
-      tip: 'Es común en correos, APIs y datos incrustados (por ejemplo, imágenes en línea).',
-      supportsDirection: true,
-      usesShift: false,
-      encodeLabel: 'Codificar',
-      decodeLabel: 'Decodificar',
-      inputEncode: 'Texto original',
-      outputEncode: 'Texto en Base64',
-      inputDecode: 'Texto en Base64',
-      outputDecode: 'Texto decodificado'
+      exampleOut: 'JBSWY3DP',
+      notes: ['No es cifrado: no usa clave.', 'Usa solo A-Z y 2-7 (y "=" de relleno).', 'Aparece en claves TOTP y sistemas que evitan ambigüedades.'],
+      tip: 'Si solo ves letras mayúsculas y números del 2 al 7, puede ser Base32.',
+      canDecode: true, usesShift: false, usesKey: false
     },
     binary: {
       name: 'Binario',
-      hint: 'Convierte cada carácter a su representación binaria de 8 bits (UTF-8). Para descifrar, separa los bytes con espacios.',
-      description: 'La representación binaria muestra cada carácter como una secuencia de bits (0 y 1). En esta herramienta, cada byte se escribe en 8 bits y los bytes se separan con espacios, lo que hace fácil ver y copiar el resultado.',
+      kind: 'encoding',
+      hint: 'Convierte cada carácter a binario (8 bits). Codificación, no cifrado.',
+      description: 'Muestra los bytes del texto como secuencias de ceros y unos. No usa clave secreta: solo cambia el formato. Es útil para aprender cómo se representa la información.',
       exampleIn: 'Hi',
       exampleOut: '01001000 01101001',
-      notes: [
-        'Cada byte se representa con 8 dígitos binarios.',
-        'Para descifrar, puedes pegar los bytes separados por espacios.',
-        'Los caracteres con acento o emojis usan varios bytes (UTF-8).'
-      ],
-      tip: 'Si pegas una cadena continua de 0 y 1, su longitud debe ser múltiplo de 8.',
-      supportsDirection: true,
-      usesShift: false,
-      encodeLabel: 'Codificar',
-      decodeLabel: 'Decodificar',
-      inputEncode: 'Texto original',
-      outputEncode: 'Texto en binario',
-      inputDecode: 'Texto en binario',
-      outputDecode: 'Texto decodificado'
+      notes: ['No es cifrado.', 'Cada byte se muestra como 8 bits.', 'Para descifrar, acepta bytes separados por espacios.'],
+      tip: 'Los bytes suelen agruparse de 8 en 8 para que sean más fáciles de leer.',
+      canDecode: true, usesShift: false, usesKey: false
     },
     hex: {
       name: 'Hexadecimal',
-      hint: 'Convierte cada byte del texto a su valor hexadecimal. Para descifrar, acepta espacios, saltos de línea o bloques continuos.',
-      description: 'El sistema hexadecimal representa valores usando 16 símbolos (0-9 y a-f). Cada byte del texto se convierte en dos dígitos hexadecimales. Es muy usado en programación para ver datos en bruto de forma compacta.',
+      kind: 'encoding',
+      hint: 'Convierte el texto a hexadecimal (base 16). Codificación, no cifrado.',
+      description: 'Hexadecimal representa bytes usando 0-9 y A-F. Es compacto y habitual en programación. No usa clave secreta: solo cambia el formato.',
       exampleIn: 'Hola',
       exampleOut: '48 6f 6c 61',
-      notes: [
-        'Cada byte se convierte en dos caracteres hexadecimales.',
-        'Al descifrar se aceptan espacios, comas o texto continuo.',
-        'No distingue mayúsculas/minúsculas en la entrada hex.'
-      ],
-      tip: 'Es más compacto que el binario y muy común para representar colores, bytes y hashes.',
-      supportsDirection: true,
-      usesShift: false,
-      encodeLabel: 'Codificar',
-      decodeLabel: 'Decodificar',
-      inputEncode: 'Texto original',
-      outputEncode: 'Texto en hexadecimal',
-      inputDecode: 'Texto en hexadecimal',
-      outputDecode: 'Texto decodificado'
+      notes: ['No es cifrado.', 'Dos dígitos hexadecimales representan un byte.', 'Para descifrar acepta espacios, saltos de línea o bloques continuos.'],
+      tip: 'Si ves pares como 48 65 6c 6c 6f, probablemente es texto en hexadecimal.',
+      canDecode: true, usesShift: false, usesKey: false
     },
     morse: {
       name: 'Código Morse',
-      hint: 'Convierte letras y números a puntos y rayas. Separa letras con espacios y palabras con " / ". Los acentos se aproximan a su letra base.',
-      description: 'El código Morse representa letras y números mediante combinaciones de puntos (.) y rayas (-). En esta herramienta, las letras se separan con un espacio y las palabras con " / ", siguiendo una convención legible.',
+      kind: 'encoding',
+      hint: 'Representa letras y números con puntos y rayas. Codificación, no cifrado.',
+      description: 'Morse asigna a cada letra y número una secuencia de puntos y rayas. Las letras se separan con espacios y las palabras con " / ". No usa clave secreta.',
       exampleIn: 'SOS',
       exampleOut: '... --- ...',
-      notes: [
-        'Las letras se separan con espacios y las palabras con " / ".',
-        'Al codificar, los acentos se aproximan a su letra base (á → A).',
-        'Al descifrar, el resultado se muestra en minúsculas por legibilidad.'
-      ],
-      tip: 'Para decodificar, respeta los espacios entre letras y usa " / " entre palabras.',
-      supportsDirection: true,
-      usesShift: false,
-      encodeLabel: 'Codificar',
-      decodeLabel: 'Decodificar',
-      inputEncode: 'Texto original',
-      outputEncode: 'Código Morse',
-      inputDecode: 'Código Morse',
-      outputDecode: 'Texto decodificado'
+      notes: ['No es cifrado.', 'Las letras se separan por espacios y las palabras por " / ".', 'Los acentos se aproximan a su letra base.'],
+      tip: 'El SOS (... --- ...) es el ejemplo más famoso.',
+      canDecode: true, usesShift: false, usesKey: false
     },
     url: {
       name: 'URL (percent-encoding)',
-      hint: 'Codifica caracteres especiales para usarlos en URLs (por ejemplo, espacios en %20). Útil para enlaces y parámetros.',
-      description: 'La codificación URL (o percent-encoding) convierte caracteres especiales en secuencias que empiezan por "%", seguidas de un código hexadecimal. Esto permite incluir texto de forma segura dentro de enlaces y parámetros.',
-      exampleIn: 'Hola mundo?',
-      exampleOut: 'Hola%20mundo%3F',
-      notes: [
-        'Los espacios se convierten en %20.',
-        'Es reversible: puedes decodificar una URL para leerla mejor.',
-        'Muy útil para query strings y parámetros de enlaces.'
-      ],
-      tip: 'Si una URL se ve "rara" o llena de %XX, pégala aquí y usa "Decodificar".',
-      supportsDirection: true,
-      usesShift: false,
-      encodeLabel: 'Codificar',
-      decodeLabel: 'Decodificar',
-      inputEncode: 'Texto original',
-      outputEncode: 'Texto codificado para URL',
-      inputDecode: 'Texto codificado para URL',
-      outputDecode: 'Texto decodificado'
+      kind: 'encoding',
+      hint: 'Codifica caracteres especiales para URLs. Codificación, no cifrado.',
+      description: 'El percent-encoding convierte caracteres especiales en secuencias como %20 o %C3%A1 para que puedan viajar dentro de una URL. No usa clave secreta.',
+      exampleIn: 'hola mundo?',
+      exampleOut: 'hola%20mundo%3F',
+      notes: ['No es cifrado.', 'El espacio suele convertirse en %20.', 'Muy usado en enlaces y parámetros web.'],
+      tip: 'Si ves muchos % seguidos de números/letras, es percent-encoding.',
+      canDecode: true, usesShift: false, usesKey: false
+    },
+    a1z26: {
+      name: 'A1Z26 (letras ↔ números)',
+      kind: 'encoding',
+      hint: 'Convierte cada letra en su número de posición (A=1, B=2... Z=26). Codificación, no cifrado.',
+      description: 'A1Z26 sustituye cada letra por su número en el alfabeto. Con “Incluir Ñ” la Ñ es 15 y el resto se desplaza (27 letras). No usa clave secreta: es una codificación.',
+      exampleIn: 'HOLA',
+      exampleOut: '8 15 12 1',
+      notes: ['No es cifrado.', 'Las letras se convierten en números separados por espacios.', 'Los caracteres no alfabéticos se conservan.'],
+      tip: 'Activa “Incluir Ñ” si quieres el alfabeto español (Ñ = 15).',
+      canDecode: true, usesShift: false, usesKey: false
+    },
+    rot47: {
+      name: 'ROT47',
+      kind: 'cipher',
+      hint: 'Rota 47 posiciones los caracteres ASCII imprimibles. Simétrico.',
+      description: 'ROT47 es como ROT13 pero para los caracteres ASCII visibles (del ! al ~). Es simétrico: aplicar dos veces devuelve el original. No usa clave, pero oculta el texto a simple vista.',
+      exampleIn: 'Hola!',
+      exampleOut: 'w@=2P',
+      notes: ['Afecta a letras, números y símbolos ASCII.', 'Es simétrico: cifrar y descifrar son lo mismo.', 'No toca espacios ni caracteres no ASCII (acentos, ñ).'],
+      tip: 'Útil para ocultar texto que incluye números y signos.',
+      canDecode: true, usesShift: false, usesKey: false
     },
     reverse: {
       name: 'Invertir texto',
-      hint: 'Invierte el orden de los caracteres. Aplicarlo dos veces devuelve el texto original.',
-      description: 'Este método invierte el orden de los caracteres del texto: el primero pasa a ser el último, y viceversa. Es una transformación simple y simétrica, útil para juegos, pruebas rápidas o efectos curiosos.',
+      kind: 'encoding',
+      hint: 'Invierte el orden de los caracteres. Transformación simple, sin clave secreta.',
+      description: 'Invierte el orden de los caracteres: el primero pasa al final y viceversa. No es cifrado (no hay secreto), solo una transformación reversible.',
       exampleIn: 'Hola mundo',
       exampleOut: 'odnum aloH',
-      notes: [
-        'Es simétrico: invertir dos veces devuelve el texto original.',
-        'Funciona con letras, números, espacios y símbolos.',
-        'Invierte por caracteres (code points), por lo que también maneja emojis.'
-      ],
-      tip: 'Combínalo con otro método (usando "Intercambiar") para hacer una transformación en dos pasos.',
-      supportsDirection: true,
-      usesShift: false,
-      encodeLabel: 'Invertir',
-      decodeLabel: 'Invertir',
-      inputEncode: 'Texto original',
-      outputEncode: 'Texto invertido',
-      inputDecode: 'Texto invertido',
-      outputDecode: 'Texto original'
+      notes: ['No es cifrado.', 'Es simétrico: invertir dos veces devuelve el original.', 'Afecta a todos los caracteres, incluidos espacios.'],
+      tip: 'Útil como paso extra combinado con otro método.',
+      canDecode: true, usesShift: false, usesKey: false
     }
   };
 
   // -----------------------------
-  // Morse tables
+  // Helpers
   // -----------------------------
-  const MORSE_MAP = {
-    'A': '.-',    'B': '-...',  'C': '-.-.',  'D': '-..',   'E': '.',
-    'F': '..-.',  'G': '--.',   'H': '....',  'I': '..',    'J': '.---',
-    'K': '-.-',   'L': '.-..',  'M': '--',    'N': '-.',    'O': '---',
-    'P': '.--.',  'Q': '--.-',  'R': '.-.',   'S': '...',   'T': '-',
-    'U': '..-',   'V': '...-',  'W': '.--',   'X': '-..-',  'Y': '-.--',
-    'Z': '--..',
-    '0': '-----', '1': '.----', '2': '..---', '3': '...--', '4': '....-',
-    '5': '.....', '6': '-....', '7': '--...', '8': '---..', '9': '----.',
-    '.': '.-.-.-', ',': '--..--', '?': '..--..', "'": '.----.', '!': '-.-.--',
-    '/': '-..-.',  '(': '-.--.',  ')': '-.--.-', '&': '.-...',  ':': '---...',
-    ';': '-.-.-.', '=': '-...-',  '+': '.-.-.',  '-': '-....-', '_': '..--.-',
-    '"': '.-..-.', '$': '...-..-', '@': '.--.-.', '¿': '..-.-',  '¡': '--...-'
-  };
+  const ALPHA_EN = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const ALPHA_ES = 'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ'; // 27 letters
+  const ALPHA_EN_L = ALPHA_EN.toLowerCase();
+  const ALPHA_ES_L = ALPHA_ES.toLowerCase();
 
-  const REVERSE_MORSE = Object.create(null);
-  for (const key of Object.keys(MORSE_MAP)) {
-    REVERSE_MORSE[MORSE_MAP[key]] = key;
+  function useSpanish() {
+    return !!(spanishAlphaToggle && spanishAlphaToggle.checked);
   }
+  function activeAlpha(upper) {
+    const es = useSpanish();
+    if (upper) return es ? ALPHA_ES : ALPHA_EN;
+    return es ? ALPHA_ES_L : ALPHA_EN_L;
+  }
+  function alphaLen() { return useSpanish() ? 27 : 26; }
 
-  // -----------------------------
-  // Utilities
-  // -----------------------------
+  function getMethod() { return methodSelect.value; }
   function getDirection() {
     const checked = directionInputs.find((i) => i.checked);
     return checked ? checked.value : 'encode';
   }
-
-  function setDirection(value) {
-    directionInputs.forEach((i) => { i.checked = i.value === value; });
+  function setDirection(value) { directionInputs.forEach((i) => { i.checked = i.value === value; }); }
+  function normalizeShift(value) {
+    const len = alphaLen();
+    const max = len - 1;
+    let n = Number(value);
+    if (!Number.isFinite(n)) n = 0;
+    n = Math.trunc(n);
+    if (n > max) n = max;
+    if (n < -max) n = -max;
+    return n;
   }
-
-  function getMethod() {
-    return METHODS[methodSelect.value] ? methodSelect.value : 'caesar';
-  }
-
+  function countChars(str) { return Array.from(str).length; }
+  function pluralize(n, singular, plural) { return n === 1 ? singular : plural; }
   function getShift() {
-    const raw = parseInt(shiftInput.value, 10);
-    if (Number.isNaN(raw)) return 0;
-    return Math.max(-25, Math.min(25, raw));
+    const len = alphaLen();
+    shiftInput.min = String(-(len - 1));
+    shiftInput.max = String(len - 1);
+    const normalized = normalizeShift(shiftInput.value);
+    shiftInput.value = String(normalized);
+    return normalized;
   }
-
-  function normalizeShiftForDirection(shift, direction) {
-    // For display/logic we apply the sign based on direction.
-    // Encode uses shift as-is, decode uses inverse.
-    return direction === 'decode' ? -shift : shift;
-  }
-
-  function mod(n, m) {
-    return ((n % m) + m) % m;
-  }
-
-  function countChars(str) {
-    // Count Unicode code points for a more honest count.
-    return Array.from(str).length;
-  }
-
-  function pluralize(n, singular, plural) {
-    return n === 1 ? singular : plural;
-  }
-
   function updateCounts() {
     const inLen = countChars(inputText.value);
     const outLen = countChars(outputText.value);
+    const inWords = inputText.value.trim() ? inputText.value.trim().split(/\s+/).length : 0;
+    const outWords = outputText.value.trim() ? outputText.value.trim().split(/\s+/).length : 0;
+    const inLines = inputText.value ? inputText.value.split(/\n/).length : 0;
+    const outLines = outputText.value ? outputText.value.split(/\n/).length : 0;
     inputCount.textContent = inLen + ' ' + pluralize(inLen, 'carácter', 'caracteres');
     outputCount.textContent = outLen + ' ' + pluralize(outLen, 'carácter', 'caracteres');
+    const inStats = document.getElementById('inputStats');
+    const outStats = document.getElementById('outputStats');
+    if (inStats) inStats.textContent = inWords + ' ' + pluralize(inWords, 'palabra', 'palabras') + ' · ' + inLines + ' ' + pluralize(inLines, 'línea', 'líneas');
+    if (outStats) outStats.textContent = outWords + ' ' + pluralize(outWords, 'palabra', 'palabras') + ' · ' + outLines + ' ' + pluralize(outLines, 'línea', 'líneas');
   }
-
   function setStatus(message, type) {
+    statusLine.className = 'status-line' + (type ? ' is-' + type : '');
     statusText.textContent = message;
-    statusLine.classList.remove('is-error', 'is-ok');
-    if (type === 'error') statusLine.classList.add('is-error');
-    if (type === 'ok') statusLine.classList.add('is-ok');
   }
-
-  function bytesToBinary(bytes) {
-    const parts = [];
-    for (let i = 0; i < bytes.length; i++) {
-      parts.push(bytes[i].toString(2).padStart(8, '0'));
-    }
-    return parts.join(' ');
+  function setError(message) {
+    outputText.value = '';
+    updateCounts();
+    setStatus(message, 'error');
   }
-
-  function bytesToHex(bytes) {
-    const parts = [];
-    for (let i = 0; i < bytes.length; i++) {
-      parts.push(bytes[i].toString(16).padStart(2, '0'));
-    }
-    return parts.join(' ');
-  }
-
-  function hexToBytes(hex) {
-    const clean = hex.trim().replace(/0x/gi, '').replace(/[\s,;:]/g, '');
-    if (clean.length === 0) return new Uint8Array(0);
-    if (!/^[0-9a-fA-F]+$/.test(clean)) {
-      throw new Error('El texto contiene caracteres no válidos para hexadecimal.');
-    }
-    if (clean.length % 2 !== 0) {
-      throw new Error('El hexadecimal debe tener un número par de dígitos.');
-    }
-    const bytes = new Uint8Array(clean.length / 2);
-    for (let i = 0; i < clean.length; i += 2) {
-      bytes[i / 2] = parseInt(clean.slice(i, i + 2), 16);
-    }
-    return bytes;
-  }
-
-  function binaryToBytes(bin) {
-    const clean = bin.trim();
-    if (clean.length === 0) return new Uint8Array(0);
-
-    // Accept space-separated bytes or a continuous stream of 0/1.
-    let tokens;
-    if (/[\s,;:]/.test(clean)) {
-      tokens = clean.split(/[\s,;:]+/).filter(Boolean);
-    } else {
-      if (!/^[01]+$/.test(clean)) {
-        throw new Error('El texto contiene caracteres no válidos para binario.');
-      }
-      if (clean.length % 8 !== 0) {
-        throw new Error('La cadena binaria debe tener múltiplos de 8 bits (o separar los bytes con espacios).');
-      }
-      tokens = clean.match(/.{8}/g) || [];
-    }
-
-    const bytes = new Uint8Array(tokens.length);
-    for (let i = 0; i < tokens.length; i++) {
-      const token = tokens[i];
-      if (!/^[01]+$/.test(token)) {
-        throw new Error('El binario solo puede contener 0, 1 y separadores.');
-      }
-      if (token.length !== 8) {
-        throw new Error('Cada byte binario debe tener exactamente 8 bits: "' + token + '".');
-      }
-      bytes[i] = parseInt(token, 2);
-    }
-    return bytes;
-  }
-
-  function encodeBase64(text) {
-    const bytes = new TextEncoder().encode(text);
-    let binary = '';
-    const chunk = 0x8000;
-    for (let i = 0; i < bytes.length; i += chunk) {
-      binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
-    }
-    return btoa(binary);
-  }
-
-  function decodeBase64(text) {
-    const clean = text.trim().replace(/\s+/g, '');
-    if (clean.length === 0) return '';
-    // Validate base64 characters
-    if (!/^[A-Za-z0-9+/]*={0,2}$/.test(clean) || clean.length % 4 === 1) {
-      throw new Error('El texto no parece un Base64 válido.');
-    }
-    let binary;
-    try {
-      binary = atob(clean);
-    } catch (e) {
-      throw new Error('No se pudo decodificar el Base64. Revisa que el texto sea válido.');
-    }
-    const bytes = new Uint8Array(binary.length);
-    for (let i = 0; i < binary.length; i++) {
-      bytes[i] = binary.charCodeAt(i);
-    }
-    try {
-      return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
-    } catch (e) {
-      // Fallback: decode permissively if it's not strict UTF-8.
-      return new TextDecoder('utf-8').decode(bytes);
-    }
-  }
-
-  function stripDiacritics(str) {
-    if (typeof str.normalize === 'function') {
-      return str.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-    }
-    return str;
-  }
+  function mod(n, m) { return ((n % m) + m) % m; }
+  function stripDiacritics(str) { return str.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+  function normalizeKeyLetters(key) { return stripDiacritics(key).toUpperCase().replace(/[^A-ZÑ]/g, ''); }
 
   // -----------------------------
   // Transforms
   // -----------------------------
   function transformCaesar(text, shift) {
-    return text.replace(/[A-Za-z]/g, (ch) => {
-      const base = ch >= 'a' && ch <= 'z' ? 97 : 65;
-      const code = ch.charCodeAt(0) - base;
-      return String.fromCharCode(mod(code + shift, 26) + base);
-    });
-  }
-
-  function normalizeKey(key) {
-    return stripDiacritics(key).replace(/[^A-Za-z]/g, '').toUpperCase();
-  }
-
-  function transformVigenere(text, key, direction) {
-    const cleanKey = normalizeKey(key);
-    if (!cleanKey) {
-      throw new Error('Introduce una palabra clave (solo letras) para usar Vigenère.');
-    }
-
-    let keyIndex = 0;
-    const keyLen = cleanKey.length;
-
-    return text.replace(/[A-Za-z]/g, (ch) => {
-      const isLower = ch >= 'a' && ch <= 'z';
-      const base = isLower ? 97 : 65;
-      const textCode = ch.charCodeAt(0) - base;
-      const keyCode = cleanKey.charCodeAt(keyIndex % keyLen) - 65;
-      keyIndex += 1;
-
-      const shift = direction === 'decode' ? -keyCode : keyCode;
-      return String.fromCharCode(mod(textCode + shift, 26) + base);
-    });
+    const len = alphaLen();
+    const s = mod(shift, len);
+    const up = activeAlpha(true);
+    const lo = activeAlpha(false);
+    return Array.from(text).map((ch) => {
+      const iu = up.indexOf(ch);
+      if (iu !== -1) return up[mod(iu + s, len)];
+      const il = lo.indexOf(ch);
+      if (il !== -1) return lo[mod(il + s, len)];
+      return ch;
+    }).join('');
   }
 
   function transformAtbash(text) {
-    return text.replace(/[A-Za-z]/g, (ch) => {
-      if (ch >= 'a' && ch <= 'z') {
-        return String.fromCharCode(122 - (ch.charCodeAt(0) - 97));
+    const up = activeAlpha(true);
+    const lo = activeAlpha(false);
+    const len = up.length;
+    return Array.from(text).map((ch) => {
+      const iu = up.indexOf(ch);
+      if (iu !== -1) return up[len - 1 - iu];
+      const il = lo.indexOf(ch);
+      if (il !== -1) return lo[len - 1 - il];
+      return ch;
+    }).join('');
+  }
+
+  function transformVigenere(text, key, direction) {
+    const rawKey = normalizeKeyLetters(key);
+    if (!rawKey) throw new Error('Introduce una palabra clave (solo letras) para usar Vigenère.');
+    const up = activeAlpha(true);
+    const lo = activeAlpha(false);
+    const len = up.length;
+    // Build key shifts using the active alphabet; map Ñ correctly
+    const keyShifts = Array.from(rawKey).map((k) => {
+      const idx = up.indexOf(k);
+      return idx === -1 ? 0 : idx;
+    }).filter((_, idx) => up.indexOf(Array.from(rawKey)[idx]) !== -1);
+    if (!keyShifts.length) throw new Error('Introduce una palabra clave (solo letras) para usar Vigenère.');
+    let ki = 0;
+    const decode = direction === 'decode';
+    return Array.from(text).map((ch) => {
+      const iu = up.indexOf(ch);
+      const il = lo.indexOf(ch);
+      const alpha = iu !== -1 ? up : (il !== -1 ? lo : null);
+      const idx = iu !== -1 ? iu : il;
+      if (!alpha) return ch;
+      const k = keyShifts[ki % keyShifts.length];
+      ki++;
+      const out = decode ? mod(idx - k, len) : mod(idx + k, len);
+      return alpha[out];
+    }).join('');
+  }
+
+  function transformXorCipher(text, key, direction) {
+    const cleanKey = stripDiacritics(key).trim();
+    if (!cleanKey) throw new Error('Introduce una clave para usar XOR.');
+    const keyBytes = new TextEncoder().encode(cleanKey);
+    let bytes;
+    if (direction === 'encode') {
+      bytes = new TextEncoder().encode(text);
+    } else {
+      const compact = String(text).trim().replace(/\s+/g, '');
+      let binary;
+      try { binary = atob(compact); } catch (e) {
+        throw new Error('Para descifrar XOR pega el texto cifrado en Base64 (el resultado que generó al cifrar).');
       }
-      return String.fromCharCode(90 - (ch.charCodeAt(0) - 65));
-    });
+      bytes = Uint8Array.from(binary, (ch) => ch.charCodeAt(0));
+    }
+    const out = new Uint8Array(bytes.length);
+    for (let i = 0; i < bytes.length; i++) out[i] = bytes[i] ^ keyBytes[i % keyBytes.length];
+    if (direction === 'encode') {
+      let bin = ''; for (let i = 0; i < out.length; i++) bin += String.fromCharCode(out[i]);
+      return btoa(bin);
+    }
+    try { return new TextDecoder('utf-8', { fatal: true }).decode(out); }
+    catch (e) { return new TextDecoder('utf-8').decode(out); }
+  }
+
+  function encodeBase64(text) {
+    const bytes = new TextEncoder().encode(text);
+    let binary = '';
+    for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+    return btoa(binary);
+  }
+  function decodeBase64(text) {
+    const clean = text.replace(/\s+/g, '');
+    if (!clean) return '';
+    let binary;
+    try { binary = atob(clean); } catch (e) { throw new Error('El texto no es un Base64 válido.'); }
+    const bytes = Uint8Array.from(binary, (ch) => ch.charCodeAt(0));
+    try { return new TextDecoder('utf-8', { fatal: true }).decode(bytes); }
+    catch (e) { return new TextDecoder('utf-8').decode(bytes); }
+  }
+
+  // Base32 (RFC 4648)
+  const B32_ALPH = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  function encodeBase32(text) {
+    const bytes = new TextEncoder().encode(text);
+    let bits = 0, value = 0, out = '';
+    for (let i = 0; i < bytes.length; i++) {
+      value = (value << 8) | bytes[i]; bits += 8;
+      while (bits >= 5) { out += B32_ALPH[(value >>> (bits - 5)) & 31]; bits -= 5; }
+    }
+    if (bits > 0) out += B32_ALPH[(value << (5 - bits)) & 31];
+    while (out.length % 8 !== 0) out += '=';
+    return out;
+  }
+  function decodeBase32(text) {
+    const clean = text.toUpperCase().replace(/\s+/g, '').replace(/=+$/g, '');
+    if (!clean) return '';
+    let bits = 0, value = 0; const bytes = [];
+    for (const ch of clean) {
+      const idx = B32_ALPH.indexOf(ch);
+      if (idx === -1) throw new Error('El texto no es un Base32 válido.');
+      value = (value << 5) | idx; bits += 5;
+      if (bits >= 8) { bytes.push((value >>> (bits - 8)) & 255); bits -= 8; }
+    }
+    try { return new TextDecoder('utf-8', { fatal: true }).decode(new Uint8Array(bytes)); }
+    catch (e) { return new TextDecoder('utf-8').decode(new Uint8Array(bytes)); }
   }
 
   function transformBinaryEncode(text) {
     const bytes = new TextEncoder().encode(text);
-    return bytesToBinary(bytes);
+    const out = [];
+    for (let i = 0; i < bytes.length; i++) out.push(bytes[i].toString(2).padStart(8, '0'));
+    return out.join(' ');
   }
-
   function transformBinaryDecode(text) {
-    const bytes = binaryToBytes(text);
-    return new TextDecoder('utf-8').decode(bytes);
+    const clean = text.trim();
+    if (!clean) return '';
+    const tokens = clean.split(/[\s,;]+/).filter(Boolean);
+    if (!tokens.length) return '';
+    for (const t of tokens) { if (!/^[01]{1,8}$/.test(t)) throw new Error('El binario debe contener solo 0 y 1, en grupos de 8 bits.'); }
+    const bytes = Uint8Array.from(tokens.map((t) => parseInt(t.padStart(8, '0'), 2)));
+    try { return new TextDecoder('utf-8', { fatal: true }).decode(bytes); }
+    catch (e) { return new TextDecoder('utf-8').decode(bytes); }
   }
 
   function transformHexEncode(text) {
     const bytes = new TextEncoder().encode(text);
-    return bytesToHex(bytes);
+    const out = [];
+    for (let i = 0; i < bytes.length; i++) out.push(bytes[i].toString(16).padStart(2, '0'));
+    return out.join(' ');
   }
-
   function transformHexDecode(text) {
-    const bytes = hexToBytes(text);
-    return new TextDecoder('utf-8').decode(bytes);
+    const clean = text.trim();
+    if (!clean) return '';
+    let hex = clean.replace(/0x/gi, '').replace(/[^0-9a-fA-F]/g, '');
+    if (!hex) return '';
+    if (hex.length % 2 !== 0) throw new Error('El hexadecimal debe tener un número par de dígitos.');
+    const bytes = new Uint8Array(hex.length / 2);
+    for (let i = 0; i < hex.length; i += 2) bytes[i / 2] = parseInt(hex.slice(i, i + 2), 16);
+    try { return new TextDecoder('utf-8', { fatal: true }).decode(bytes); }
+    catch (e) { return new TextDecoder('utf-8').decode(bytes); }
   }
 
+  const MORSE_ENCODE_MAP = {
+    'A': '.-', 'B': '-...', 'C': '-.-.', 'D': '-..', 'E': '.', 'F': '..-.', 'G': '--.', 'H': '....',
+    'I': '..', 'J': '.---', 'K': '-.-', 'L': '.-..', 'M': '--', 'N': '-.', 'O': '---', 'P': '.--.',
+    'Q': '--.-', 'R': '.-.', 'S': '...', 'T': '-', 'U': '..-', 'V': '...-', 'W': '.--', 'X': '-..-',
+    'Y': '-.--', 'Z': '--..', '0': '-----', '1': '.----', '2': '..---', '3': '...--', '4': '....-',
+    '5': '.....', '6': '-....', '7': '--...', '8': '---..', '9': '----.', '.': '.-.-.-', ',': '--..--',
+    '?': '..--..', "'": '.----.', '!': '-.-.--', '/': '-..-.', '(': '-.--.', ')': '-.--.-', '&': '.-...',
+    ':': '---...', ';': '-.-.-.', '=': '-...-', '+': '.-.-.', '-': '-....-', '_': '..--.-', '"': '.-..-.',
+    '$': '...-..-', '@': '.--.-.', '¿': '..-.-', '¡': '--...-'
+  };
+  const MORSE_DECODE_MAP = Object.fromEntries(Object.entries(MORSE_ENCODE_MAP).map(([k, v]) => [v, k]));
+  const MORSE_NORMALIZE = { 'Á':'A','À':'A','Ä':'A','Â':'A','Ã':'A','Å':'A','á':'A','à':'A','ä':'A','â':'A','ã':'A','å':'A','É':'E','È':'E','Ë':'E','Ê':'E','é':'E','è':'E','ë':'E','ê':'E','Í':'I','Ì':'I','Ï':'I','Î':'I','í':'I','ì':'I','ï':'I','î':'I','Ó':'O','Ò':'O','Ö':'O','Ô':'O','Õ':'O','ó':'O','ò':'O','ö':'O','ô':'O','õ':'O','Ú':'U','Ù':'U','Ü':'U','Û':'U','ú':'U','ù':'U','ü':'U','û':'U','Ñ':'N','ñ':'N','Ç':'C','ç':'C' };
+  function normalizeMorseChar(ch) { return MORSE_NORMALIZE[ch] || ch.toUpperCase(); }
   function transformMorseEncode(text) {
-    // Normalize to decompose accents, then map base letters. Keep unknown chars as-is when reasonable.
-    const normalized = stripDiacritics(text).toUpperCase();
-    const words = normalized.split(/\s+/);
-    const encodedWords = [];
-
-    for (const word of words) {
-      if (!word) continue;
-      const letters = [];
-      for (const ch of Array.from(word)) {
-        if (MORSE_MAP[ch]) {
-          letters.push(MORSE_MAP[ch]);
-        } else if (ch.trim() === '') {
-          // skip
-        } else {
-          // Keep unknown character as a visible token so info isn't silently lost.
-          letters.push(ch);
-        }
-      }
-      if (letters.length > 0) encodedWords.push(letters.join(' '));
-    }
-
-    return encodedWords.join(' / ');
+    return text.split(/\r?\n/).map((line) => line.split(/\s+/).filter(Boolean).map((word) => Array.from(word).map((ch) => {
+      const normalized = normalizeMorseChar(ch);
+      const code = MORSE_ENCODE_MAP[normalized];
+      if (!code) throw new Error('No se puede convertir a Morse el carácter: "' + ch + '"');
+      return code;
+    }).join(' ')).join(' / ')).join('\n');
   }
-
   function transformMorseDecode(text) {
     const clean = text.trim();
-    if (clean.length === 0) return '';
+    if (!clean) return '';
+    return clean.split(/\r?\n/).map((line) => line.trim().split(/\s*\/\s*|\s{3,}/g).filter(Boolean).map((word) =>
+      word.trim().split(/\s+/).filter(Boolean).map((token) => {
+        const decoded = MORSE_DECODE_MAP[token];
+        if (!decoded) throw new Error('Código Morse no reconocido: "' + token + '"');
+        return decoded;
+      }).join('')
+    ).join(' ')).join('\n');
+  }
 
-    // Support "/" as word separator. Also accept newlines as word breaks.
-    const wordTokens = clean
-      .replace(/\r\n/g, '\n')
-      .split(/\s*\/\s*|\n{2,}/);
+  function transformUrlEncode(text) { return encodeURIComponent(text); }
+  function transformUrlDecode(text) { try { return decodeURIComponent(text.replace(/\+/g, '%20')); } catch (e) { throw new Error('El texto no es una codificación URL válida.'); } }
 
-    // If no explicit word separator found but there are multiple spaces/newlines, try to be helpful.
-    // We'll treat 3+ spaces as a word break too.
-    let words;
-    if (wordTokens.length === 1) {
-      words = clean.split(/\s{3,}|\n/);
-    } else {
-      words = wordTokens;
+  function transformA1Z26Encode(text) {
+    const up = activeAlpha(true);
+    const out = [];
+    for (const ch of Array.from(text)) {
+      const upper = ch.toUpperCase();
+      const idx = up.indexOf(upper);
+      if (idx !== -1) out.push(String(idx + 1));
+      else if (ch === ' ') out.push('/');
+      else out.push(ch);
     }
-
-    const decodedWords = [];
-    for (const word of words) {
-      const tokens = word.trim().split(/\s+/).filter(Boolean);
-      if (tokens.length === 0) continue;
-      let decoded = '';
-      for (const token of tokens) {
-        if (REVERSE_MORSE[token]) {
-          decoded += REVERSE_MORSE[token];
-        } else if (token === '/') {
-          // ignore stray separator
-        } else {
-          // Unknown token: keep it visible so the user can spot the issue.
-          decoded += '�';
-        }
+    // join numbers with spaces, but keep punctuation attached nicely
+    let res = '';
+    for (let i = 0; i < out.length; i++) {
+      const tok = out[i];
+      const prev = out[i - 1];
+      if (i > 0 && /^\d+$/.test(tok) && /^\d+$/.test(prev)) res += ' ';
+      if (i > 0 && tok === '/' ) { res += ' / '; continue; }
+      if (i > 0 && prev === '/') { /* already spaced */ }
+      res += tok === '/' ? '' : tok;
+      if (tok === '/' && i === 0) res += '/ ';
+    }
+    // simpler rebuild
+    const parts = [];
+    let numBuf = [];
+    for (const ch of Array.from(text)) {
+      const upper = ch.toUpperCase();
+      const idx = up.indexOf(upper);
+      if (idx !== -1) { numBuf.push(String(idx + 1)); }
+      else {
+        if (numBuf.length) { parts.push(numBuf.join(' ')); numBuf = []; }
+        if (ch === ' ') parts.push('/');
+        else if (ch === '\n') parts.push('\n');
+        else parts.push(ch);
       }
-      decodedWords.push(decoded);
     }
-
-    // Preserve simple case: Morse is case-insensitive; return lowercase for readability.
-    return decodedWords.join(' ').toLowerCase();
+    if (numBuf.length) parts.push(numBuf.join(' '));
+    // collapse spaces around separators
+    return parts.join(' ').replace(/ \/ /g, ' / ').replace(/\s+\n\s+/g, '\n').trim();
   }
-
-  function transformUrlEncode(text) {
-    return encodeURIComponent(text);
-  }
-
-  function transformUrlDecode(text) {
-    try {
-      return decodeURIComponent(text.replace(/\+/g, '%20'));
-    } catch (e) {
-      throw new Error('No se pudo decodificar la URL. Revisa que la codificación sea válida.');
+  function transformA1Z26Decode(text) {
+    const up = activeAlpha(true);
+    const len = up.length;
+    // tokens: numbers, /, or other chars
+    const tokens = text.match(/\d+|\/|\n|[^\d\/\n]/g) || [];
+    let out = '';
+    for (const tok of tokens) {
+      if (/^\d+$/.test(tok)) {
+        const n = Number(tok);
+        if (n >= 1 && n <= len) out += up[n - 1];
+        else out += tok; // out of range, keep
+      } else if (tok === '/') {
+        out += ' ';
+      } else {
+        out += tok;
+      }
     }
+    // But the simple split above loses spaces between numbers vs punctuation; better approach:
+    // Re-do: replace number tokens
+    let result = '';
+    let i = 0;
+    const s = String(text);
+    while (i < s.length) {
+      const ch = s[i];
+      if (/\d/.test(ch)) {
+        let j = i; while (j < s.length && /\d/.test(s[j])) j++;
+        const n = Number(s.slice(i, j));
+        if (n >= 1 && n <= len) result += up[n - 1];
+        else result += s.slice(i, j);
+        i = j;
+        // skip a single space separator between numbers
+        if (i < s.length && s[i] === ' ' && i + 1 < s.length && /\d/.test(s[i + 1])) i++;
+      } else if (ch === '/') {
+        result += ' ';
+        i++;
+        if (i < s.length && s[i] === ' ') i++;
+      } else {
+        // keep spaces that are not number separators (e.g. around punctuation) as-is
+        result += ch;
+        i++;
+      }
+    }
+    return result;
   }
 
-  function transformReverse(text) {
-    // Reverse by user-perceived characters (code points) to behave better with emoji.
-    return Array.from(text).reverse().join('');
-  }  // -----------------------------
-  // Main dispatcher
+  function transformRot47(text) {
+    let out = '';
+    for (const ch of text) {
+      const code = ch.charCodeAt(0);
+      if (code >= 33 && code <= 126) out += String.fromCharCode(33 + ((code - 33 + 47) % 94));
+      else out += ch;
+    }
+    return out;
+  }
+
+  function transformRailFenceEncode(text, rails) {
+    const r = Math.max(2, Math.min(20, Math.trunc(Number(rails) || 3)));
+    if (r === 1 || text.length <= 1) return text;
+    const fence = Array.from({ length: r }, () => []);
+    let rail = 0, dir = 1;
+    for (const ch of Array.from(text)) {
+      fence[rail].push(ch);
+      rail += dir;
+      if (rail === r - 1 || rail === 0) dir *= -1;
+    }
+    return fence.map((row) => row.join('')).join('');
+  }
+  function transformRailFenceDecode(text, rails) {
+    const r = Math.max(2, Math.min(20, Math.trunc(Number(rails) || 3)));
+    const chars = Array.from(text);
+    const n = chars.length;
+    if (r === 1 || n <= 1) return text;
+    // determine lengths
+    const lens = Array(r).fill(0);
+    let rail = 0, dir = 1;
+    for (let i = 0; i < n; i++) {
+      lens[rail]++;
+      rail += dir;
+      if (rail === r - 1 || rail === 0) dir *= -1;
+    }
+    const rows = [];
+    let pos = 0;
+    for (let i = 0; i < r; i++) { rows.push(chars.slice(pos, pos + lens[i])); pos += lens[i]; }
+    const idxs = Array(r).fill(0);
+    let out = '';
+    rail = 0; dir = 1;
+    for (let i = 0; i < n; i++) {
+      out += rows[rail][idxs[rail]++] || '';
+      rail += dir;
+      if (rail === r - 1 || rail === 0) dir *= -1;
+    }
+    return out;
+  }
+
+
+  function transformReverse(text) { return Array.from(text).reverse().join(''); }
+
   // -----------------------------
+  // Core transform
+  // -----------------------------
+  function transformText(text, methodKey, direction) {
+    const m = METHODS[methodKey];
+    if (!m) throw new Error('Método no reconocido.');
+    if (direction === 'decode' && !m.canDecode) throw new Error('Este método no tiene modo de descifrado.');
+    const shift = getShift();
+    const key = keyInput ? keyInput.value : '';
+    const rails = railInput ? Math.max(2, Math.min(20, parseInt(railInput.value || '3', 10) || 3)) : 3;
+    switch (methodKey) {
+      case 'caesar': return transformCaesar(text, direction === 'decode' ? -shift : shift);
+      case 'vigenere': return transformVigenere(text, key, direction);
+      case 'xor': return transformXorCipher(text, key, direction);
+      case 'rot13': return transformCaesar(text, 13); // symmetric for 26; for 27 it's a 13-step rotate
+      case 'atbash': return transformAtbash(text);
+      case 'railfence': return direction === 'encode' ? transformRailFenceEncode(text, rails) : transformRailFenceDecode(text, rails);
+      case 'base64': return direction === 'encode' ? encodeBase64(text) : decodeBase64(text);
+      case 'base32': return direction === 'encode' ? encodeBase32(text) : decodeBase32(text);
+      case 'binary': return direction === 'encode' ? transformBinaryEncode(text) : transformBinaryDecode(text);
+      case 'hex': return direction === 'encode' ? transformHexEncode(text) : transformHexDecode(text);
+      case 'morse': return direction === 'encode' ? transformMorseEncode(text) : transformMorseDecode(text);
+      case 'url': return direction === 'encode' ? transformUrlEncode(text) : transformUrlDecode(text);
+      case 'a1z26': return direction === 'encode' ? transformA1Z26Encode(text) : transformA1Z26Decode(text);
+      case 'rot47': return transformRot47(text);
+      case 'reverse': return transformReverse(text);
+      default: throw new Error('Método no soportado.');
+    }
+  }
+
   function runTransform() {
-    const method = getMethod();
-    const direction = getDirection();
-    const source = inputText.value;
-
-    if (source.length === 0) {
-      outputText.value = '';
-      setStatus('Listo para transformar.', null);
-      updateCounts();
-      return;
-    }
-
-    try {
-      let result = '';
-      switch (method) {
-        case 'caesar': {
-          const shift = normalizeShiftForDirection(getShift(), direction);
-          result = transformCaesar(source, shift);
-          break;
-        }
-        case 'vigenere':
-          result = transformVigenere(source, keyInput.value, direction);
-          break;
-        case 'rot13':
-          result = transformCaesar(source, 13);
-          break;
-        case 'atbash':
-          result = transformAtbash(source);
-          break;
-        case 'base64':
-          result = direction === 'encode' ? encodeBase64(source) : decodeBase64(source);
-          break;
-        case 'binary':
-          result = direction === 'encode' ? transformBinaryEncode(source) : transformBinaryDecode(source);
-          break;
-        case 'hex':
-          result = direction === 'encode' ? transformHexEncode(source) : transformHexDecode(source);
-          break;
-        case 'morse':
-          result = direction === 'encode' ? transformMorseEncode(source) : transformMorseDecode(source);
-          break;
-        case 'url':
-          result = direction === 'encode' ? transformUrlEncode(source) : transformUrlDecode(source);
-          break;
-        case 'reverse':
-          result = transformReverse(source);
-          break;
-        default:
-          result = source;
-      }
-
-      outputText.value = result;
-      setStatus('Transformación aplicada correctamente.', 'ok');
-    } catch (err) {
-      outputText.value = '';
-      const message = err && err.message ? err.message : 'No se pudo transformar el texto.';
-      setStatus(message, 'error');
-    }
-
-    updateCounts();
-  }
-
-  // -----------------------------
-  // UI sync
-  // -----------------------------
-  function updateMethodUI() {
     const methodKey = getMethod();
     const method = METHODS[methodKey];
     const direction = getDirection();
+    const source = inputText.value;
+    if (!source) {
+      outputText.value = '';
+      updateCounts();
+      setStatus('Listo para transformar.', 'ok');
+      return;
+    }
+    try {
+      const result = transformText(source, methodKey, direction);
+      outputText.value = result;
+      updateCounts();
+      const dirLabel = direction === 'encode' ? 'cifrado/codificado' : 'descifrado/decodificado';
+      setStatus('Texto ' + dirLabel + ' con ' + method.name + '.', 'ok');
+    } catch (e) {
+      setError(e.message || 'Ha ocurrido un error al transformar el texto.');
+    }
+  }
 
-    // Hint
+  function updateMethodUI() {
+    const methodKey = getMethod();
+    const method = METHODS[methodKey];
+    if (!method) return;
     methodHintText.textContent = method.hint;
-
-    // Method info section
     if (methodInfoName) methodInfoName.textContent = method.name;
     if (methodInfoDesc) methodInfoDesc.textContent = method.description || method.hint;
     if (methodInfoExampleIn) methodInfoExampleIn.textContent = method.exampleIn || '';
     if (methodInfoExampleOut) methodInfoExampleOut.textContent = method.exampleOut || '';
     if (methodInfoNotes) {
       methodInfoNotes.innerHTML = '';
-      const notes = method.notes || [];
-      for (const note of notes) {
-        const li = document.createElement('li');
-        li.textContent = note;
-        methodInfoNotes.appendChild(li);
-      }
+      (method.notes || []).forEach((note) => { const li = document.createElement('li'); li.textContent = note; methodInfoNotes.appendChild(li); });
     }
     if (methodInfoTipWrap && methodInfoTip) {
-      if (method.tip) {
-        methodInfoTip.textContent = method.tip;
-        methodInfoTipWrap.classList.remove('is-hidden');
-      } else {
-        methodInfoTip.textContent = '';
-        methodInfoTipWrap.classList.add('is-hidden');
-      }
+      if (method.tip) { methodInfoTip.textContent = method.tip; methodInfoTipWrap.style.display = ''; }
+      else { methodInfoTipWrap.style.display = 'none'; }
     }
 
-    // Shift visibility
-    if (method.usesShift) {
-      shiftGroup.classList.remove('is-hidden');
-    } else {
-      shiftGroup.classList.add('is-hidden');
-    }
-
-    // Key visibility (Vigenère)
+    if (method.usesShift) shiftGroup.classList.remove('is-hidden'); else shiftGroup.classList.add('is-hidden');
     if (method.usesKey) {
       keyGroup.classList.remove('is-hidden');
+      if (keyLabel) keyLabel.textContent = method.keyLabel || 'Clave';
+      if (keyInput) { keyInput.placeholder = method.keyPlaceholder || 'Escribe la clave...'; keyInput.setAttribute('aria-label', method.keyLabel || 'Clave'); }
+      if (keyHelp) keyHelp.textContent = method.keyHelp || '';
     } else {
       keyGroup.classList.add('is-hidden');
     }
+    if (method.usesRail) railGroup.classList.remove('is-hidden'); else railGroup.classList.add('is-hidden');
 
     // Direction labels
-    const encodeBtn = directionInputs.find((i) => i.value === 'encode');
-    const decodeBtn = directionInputs.find((i) => i.value === 'decode');
-    if (encodeBtn) {
-      const label = encodeBtn.parentElement.querySelector('.segmented-btn');
-      // Update text node but keep the SVG
-      const svg = label.querySelector('svg');
-      label.textContent = '';
-      if (svg) label.appendChild(svg);
-      label.appendChild(document.createTextNode(' ' + method.encodeLabel));
-    }
-    if (decodeBtn) {
-      const label = decodeBtn.parentElement.querySelector('.segmented-btn');
-      const svg = label.querySelector('svg');
-      label.textContent = '';
-      if (svg) label.appendChild(svg);
-      label.appendChild(document.createTextNode(' ' + method.decodeLabel));
-    }
+    const encodeLabel = document.querySelector('input[name="direction"][value="encode"] + .segmented-btn');
+    const decodeLabel = document.querySelector('input[name="direction"][value="decode"] + .segmented-btn');
+    const isCipher = method.kind === 'cipher';
+    if (encodeLabel) { const last = encodeLabel.childNodes[encodeLabel.childNodes.length - 1]; if (last) last.textContent = isCipher ? ' Cifrar' : ' Codificar'; }
+    if (decodeLabel) { const last = decodeLabel.childNodes[decodeLabel.childNodes.length - 1]; if (last) last.textContent = isCipher ? ' Descifrar' : ' Decodificar'; }
 
-    // Panel labels
-    if (direction === 'encode') {
-      inputLabel.textContent = method.inputEncode;
-      outputLabel.textContent = method.outputEncode;
-      inputText.placeholder = 'Escribe o pega aquí tu texto...';
-    } else {
-      inputLabel.textContent = method.inputDecode;
-      outputLabel.textContent = method.outputDecode;
-      inputText.placeholder = 'Pega aquí el texto que quieres descifrar...';
-    }
-  }
+    // If method can't decode, force encode
+    if (!method.canDecode && getDirection() === 'decode') setDirection('encode');
 
-  function handleMethodChange() {
-    // For symmetric methods (atbash/reverse/rot13) direction doesn't really matter much,
-    // but we keep the control for clarity and consistency.
-    updateMethodUI();
-    runTransform();
-  }
+    // Adjust shift limits for alphabet
+    const max = alphaLen() - 1;
+    shiftInput.min = String(-max); shiftInput.max = String(max);
+    if (Number(shiftInput.value) > max) shiftInput.value = String(max);
+    if (Number(shiftInput.value) < -max) shiftInput.value = String(-max);
 
-  function handleDirectionChange() {
-    updateMethodUI();
-    runTransform();
+    saveSettings();
   }
 
   // -----------------------------
-  // Auto-detect engine
+  // UI actions
   // -----------------------------
-  const SPANISH_FREQ = {
-    a: 11.5, b: 2.2, c: 4.0, d: 5.0, e: 13.7, f: 1.5, g: 1.7, h: 0.7, i: 6.2,
-    j: 0.5, k: 0.1, l: 5.0, m: 3.1, n: 7.1, o: 9.7, p: 2.9, q: 0.2, r: 5.9,
-    s: 7.9, t: 4.6, u: 3.9, v: 1.1, w: 0.01, x: 0.1, y: 1.3, z: 0.5
-  };
-
-  const COMMON_WORDS = new Set([
-    'de','la','el','que','en','y','los','las','un','una','es','por','con','para',
-    'no','se','su','al','lo','como','mas','pero','sus','del','hay','desde','todo',
-    'esta','este','hola','mundo','mensaje','texto','secreto','clave','cifrado',
-    'gracias','buenos','dias','bien','estoy','soy','muy','sin','sobre','entre',
-    'cuando','donde','porque','tambien','despues','puede','puedo','hacer','estar',
-    'ser','tener','quiero','necesito','amigo','buenas','tardes','noches','adios',
-    'mi','tu','nuestro','vosotros','ellos','ellas','nosotros','otro','otra','todo',
-    'todos','puedes','sabe','sabes','ver','dar','ir','venir','decir','tiempo','dia',
-    'ana','juan','pedro','maria','pablo','luis','casa','agua','sol','luna','hoy'
-  ]);
-
-  function scorePlausibility(text) {
-    if (!text || !text.trim()) return -1e9;
-    let bad = 0;
-    for (const ch of text) {
-      const code = ch.charCodeAt(0);
-      if (code < 32 && ch !== '\n' && ch !== '\r' && ch !== '\t') bad += 3;
-      else if (ch === '\uFFFD') bad += 6;
-    }
-    const lower = text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-    const words = lower.match(/[a-z]+/g) || [];
-    const letters = words.join('');
-    if (letters.length < 2) return -1e9 - bad * 10;
-
-    let stop = 0;
-    for (const w of words) if (COMMON_WORDS.has(w)) stop++;
-    // If the reversed words match common Spanish words, this is inverted text,
-    // not readable Spanish.
-    let revStop = 0;
-    for (const w of words) {
-      if (w.length >= 2 && COMMON_WORDS.has(w.split('').reverse().join(''))) revStop++;
-    }
-
-    const counts = Object.create(null);
-    for (const ch of letters) counts[ch] = (counts[ch] || 0) + 1;
-    let chi = 0;
-    for (const k in SPANISH_FREQ) {
-      const obs = ((counts[k] || 0) / letters.length) * 100;
-      chi += Math.pow(obs - SPANISH_FREQ[k], 2) / SPANISH_FREQ[k];
-    }
-    // Short texts give unreliable frequencies: scale down the penalty.
-    chi *= Math.min(1, letters.length / 28);
-    if (revStop >= 2 && revStop > stop) chi += Math.min(60, revStop * 14);
-
-    const vowels = letters.replace(/[^aeiou]/g, '').length / letters.length;
-    let score = 100 - chi * 0.85 + stop * 11 - bad * 14;
-    // Texts with several words but none of the common ones are often reversed/gibberish.
-    if (words.length >= 5 && stop === 0) score -= 30;
-    else if (words.length >= 5 && stop / words.length < 0.16) score -= 12;
-    if (vowels < 0.18 || vowels > 0.7) score -= 22;
-    if (text.includes(' ') && words.length > 2) score += 7;
-    if (/[.,;:!?¿¡]/.test(text)) score += 3;
-    const longRuns = text.match(/[A-Za-z]{18,}/g) || [];
-    score -= longRuns.length * 16;
-    if (/^(.)\1{4,}$/.test(text.trim())) score -= 60;
-    return score;
-  }
-
-  function transformXor(text, key) {
-    const cleanKey = stripDiacritics(key).trim();
-    if (!cleanKey) throw new Error('Falta clave para XOR.');
-    const bytes = new TextEncoder().encode(text);
-    const keyBytes = new TextEncoder().encode(cleanKey);
-    const out = new Uint8Array(bytes.length);
-    for (let i = 0; i < bytes.length; i++) {
-      out[i] = bytes[i] ^ keyBytes[i % keyBytes.length];
-    }
-    return new TextDecoder('utf-8').decode(out);
-  }
-
-  function collectDetectCandidates(raw, key) {
-    const candidates = [];
-    const seenOutputs = new Map();
-
-    function add(label, chain, output, stages) {
-      if (typeof output !== 'string' || !output.trim()) return;
-      const score = scorePlausibility(output);
-      const existing = seenOutputs.get(output);
-      if (existing && existing.score >= score) return;
-      const entry = { label, chain, output, stages, score };
-      seenOutputs.set(output, entry);
-      candidates.push(entry);
-    }
-
-    function tryDecode(label, chain, output, fn, stages) {
-      try {
-        const res = fn(output);
-        if (typeof res === 'string' && res.trim()) {
-          add(label, chain, res, stages);
-          return res;
-        }
-      } catch (e) { /* not this format */ }
-      return null;
-    }
-
-    function addLetterTransforms(text, baseChain, baseStages) {
-      for (let s = 1; s <= 25; s++) {
-        add('Cifrado César · ' + s,
-          baseChain + (baseChain ? ' → ' : '') + 'César (' + s + ')',
-          transformCaesar(text, -s),
-          baseStages.concat([{ method: 'caesar', direction: 'decode', shift: s }]));
-      }
-      add('ROT13', baseChain + (baseChain ? ' → ' : '') + 'ROT13',
-        transformCaesar(text, 13),
-        baseStages.concat([{ method: 'rot13', direction: 'decode' }]));
-      add('Atbash', baseChain + (baseChain ? ' → ' : '') + 'Atbash',
-        transformAtbash(text),
-        baseStages.concat([{ method: 'atbash', direction: 'decode' }]));
-      add('Invertir texto', baseChain + (baseChain ? ' → ' : '') + 'Invertir',
-        transformReverse(text),
-        baseStages.concat([{ method: 'reverse', direction: 'decode' }]));
-      if (key && normalizeKey(key)) {
-        add('Vigenère · clave ' + key,
-          baseChain + (baseChain ? ' → ' : '') + 'Vigenère (clave: ' + key + ')',
-          transformVigenere(text, key, 'decode'),
-          baseStages.concat([{ method: 'vigenere', direction: 'decode', key: key }]));
-      }
-    }
-
-    // Original as-is
-    add('Texto sin cifrar', 'Sin transformación', raw, []);
-
-    // Letter-based transforms on the raw text
-    addLetterTransforms(raw, '', []);
-
-    // Format decoders on the raw text
-    const formatDecoders = [
-      { method: 'base64', label: 'Base64', fn: decodeBase64, test: (t) => /^[A-Za-z0-9+/=\s]+$/.test(t) && t.replace(/\s+/g, '').length >= 4 && t.replace(/\s+/g, '').length % 4 !== 1 },
-      { method: 'binary', label: 'Binario', fn: transformBinaryDecode, test: (t) => /^[01\s,;:]+$/.test(t) && (t.replace(/[^01]/g, '').length >= 8) },
-      { method: 'hex', label: 'Hexadecimal', fn: transformHexDecode, test: (t) => /^[0-9a-fA-F\s,;:x]+$/.test(t) && t.replace(/[^0-9a-fA-F]/g, '').length >= 4 && t.replace(/[^0-9a-fA-F]/g, '').length % 2 === 0 },
-      { method: 'morse', label: 'Código Morse', fn: transformMorseDecode, test: (t) => /[.\-]/.test(t) && /^[.\-\s/|]+$/.test(t) },
-      { method: 'url', label: 'URL', fn: transformUrlDecode, test: (t) => /%[0-9a-fA-F]{2}/.test(t) }
-    ];
-
-    const firstLevel = [];
-    for (const d of formatDecoders) {
-      if (!d.test(raw.trim())) continue;
-      const decoded = tryDecode(d.label, d.label + ' · decodificar', raw, d.fn,
-        [{ method: d.method, direction: 'decode' }]);
-      if (decoded) firstLevel.push({ label: d.label, text: decoded, chain: d.label, stages: [{ method: d.method, direction: 'decode' }] });
-    }
-
-    // Try a second format layer + letter transforms on each decoded result
-    for (const lvl1 of firstLevel) {
-      addLetterTransforms(lvl1.text, lvl1.chain, lvl1.stages);
-      for (const d of formatDecoders) {
-        if (d.method === lvl1.stages[0].method) continue;
-        if (!d.test(lvl1.text.trim())) continue;
-        tryDecode(d.label, lvl1.chain + ' → ' + d.label, lvl1.text, d.fn,
-          lvl1.stages.concat([{ method: d.method, direction: 'decode' }]));
-      }
-    }
-
-    if (key && key.trim()) {
-      try {
-        const x = transformXor(raw, key);
-        add('XOR · clave ' + key, 'XOR (clave: ' + key + ')', x,
-          [{ method: 'xor', direction: 'decode', key: key }]);
-      } catch (e) { /* ignore */ }
-    }
-
-    // Keep best candidate per output, discard unreadable ones,
-    // and sort by plausibility so only somewhat readable results are shown.
-    const unique = Array.from(seenOutputs.values()).filter((c) => c.score >= 25);
-    unique.sort((a, b) => (b.score - a.score) || (a.stages.length - b.stages.length));
-    return unique.slice(0, 8);
-  }
-
-  let lastDetectCandidates = [];
-
-  function confidenceInfo(score) {
-    if (score >= 72) return { level: 'high', label: 'Muy probable' };
-    if (score >= 42) return { level: 'medium', label: 'Posible' };
-    return { level: 'low', label: 'Poco probable' };
-  }
-
-  function renderDetectResults(candidates, options) {
-    if (!detectResults) return;
-    const opts = options || {};
-    lastDetectCandidates = candidates;
-    if (detectCount) {
-      const n = countChars(detectInput.value);
-      detectCount.textContent = n + ' ' + pluralize(n, 'carácter', 'caracteres');
-    }
-    if (detectResultsCount) {
-      detectResultsCount.textContent = candidates.length
-        ? candidates.length + ' ' + pluralize(candidates.length, 'candidato', 'candidatos')
-        : '';
-    }
-
-    if (!detectInput.value.trim()) {
-      detectResults.innerHTML =
-        '<div class="detect-empty">' +
-          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>' +
-          '<strong>Esperando un mensaje</strong>' +
-          'Pega un texto cifrado a la izquierda y pulsa «Analizar texto» para ver los posibles resultados.' +
-        '</div>';
-      if (detectProgress) detectProgress.textContent = 'Pulsa «Analizar texto» cuando termines de escribir o pegar el mensaje.';
-      return;
-    }
-
-    if (!opts.analyzed) {
-      detectResults.innerHTML = '<div class="detect-note">Texto listo. Pulsa <strong>«Analizar texto»</strong> para mostrar los posibles resultados.</div>';
-      if (detectProgress) detectProgress.textContent = 'Pulsa «Analizar texto» cuando termines de escribir o pegar el mensaje.';
-      return;
-    }
-
-    if (!candidates.length) {
-      detectResults.innerHTML = '<div class="detect-note">No se pudo obtener ningún resultado legible. Prueba a indicar una clave para Vigenère o revisa el formato del texto.</div>';
-      if (detectProgress) detectProgress.textContent = 'Análisis completado sin resultados claros.';
-      return;
-    }
-
-    const checkIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-9"/></svg>';
-
-    detectResults.innerHTML = candidates.map((c, i) => {
-      const conf = confidenceInfo(c.score);
-      const isHigh = conf.level === 'high';
-      const isBest = i === 0;
-      const output = c.output.length > 900 ? c.output.slice(0, 900) + '\n…' : c.output;
-      const classes = ['detect-card'];
-      if (isBest) classes.push('is-top');
-      if (isHigh) classes.push('is-high');
-      const badge = isHigh
-        ? '<span class="detect-confidence is-high">' + checkIcon + conf.label + '</span>'
-        : '<span class="detect-confidence is-' + conf.level + '">' + conf.label + '</span>';
-      const banner = (isBest && isHigh)
-        ? '<div class="detect-best-banner">' + checkIcon + 'Coincidencia más probable</div>'
-        : '';
-      return '' +
-        '<article class="' + classes.join(' ') + '" style="animation-delay:' + Math.min(i * 28, 140) + 'ms">' +
-          banner +
-          '<div class="detect-card-head">' +
-            '<div class="detect-card-method">' +
-              '<p class="detect-card-title">' + escapeHtml(c.label) + '</p>' +
-              '<div class="detect-card-chain">' + escapeHtml(c.chain) + '</div>' +
-            '</div>' +
-            badge +
-          '</div>' +
-          '<p class="detect-output">' + escapeHtml(output) + '</p>' +
-          '<div class="detect-card-actions">' +
-            '<span class="detect-card-score">Legibilidad: ' + Math.round(Math.max(0, c.score)) + '</span>' +
-            '<div class="detect-card-btns">' +
-              '<button type="button" class="detect-small-btn" data-detect-copy="' + i + '">Copiar</button>' +
-              '<button type="button" class="detect-small-btn" data-detect-open="' + i + '">Abrir en transcriptor</button>' +
-            '</div>' +
-          '</div>' +
-        '</article>';
-    }).join('');
-
-    // Restart the quick reveal transition only when a new analysis was requested
-    detectResults.classList.remove('is-revealing');
-    if (opts.animate !== false) {
-      void detectResults.offsetWidth;
-      detectResults.classList.add('is-revealing');
-    }
-
-    if (detectProgress) {
-      detectProgress.textContent = 'Análisis completado: se probaron César (25 desplazamientos), ROT13, Atbash, Base64, binario, hexadecimal, Morse, URL, inversión y clave opcional.';
-    }
-  }
-
-  function focusDetectResults() {
-    if (!detectResultsWrap || !detectResults) return;
-    const behavior = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-    detectResultsWrap.scrollIntoView({ behavior: behavior, block: 'start' });
-  }
-
-  let lastAnalyzedSignature = '';
-
-  function currentDetectSignature() {
-    return detectInput.value + '\u0000' + (detectKeyInput ? detectKeyInput.value : '');
-  }
-
-  function hasCurrentAnalysis() {
-    return !!lastDetectCandidates.length && lastAnalyzedSignature === currentDetectSignature();
-  }
-
-  function updateDetectCount() {
-    if (!detectCount || !detectInput) return;
-    const n = countChars(detectInput.value);
-    detectCount.textContent = n + ' ' + pluralize(n, 'carácter', 'caracteres');
-  }
-
-  function runDetect(options) {
-    if (!detectInput) return;
-    const opts = options || {};
-    const raw = detectInput.value;
-    if (!raw.trim()) {
-      lastAnalyzedSignature = '';
-      renderDetectResults([]);
-      return;
-    }
-    const key = detectKeyInput ? detectKeyInput.value : '';
-    const candidates = collectDetectCandidates(raw, key);
-    lastAnalyzedSignature = currentDetectSignature();
-    renderDetectResults(candidates, { animate: opts.animate !== false, analyzed: true });
-  }
-
-  async function copyDetectResult(index) {
-    const c = lastDetectCandidates[index];
-    if (!c) return;
+  async function copyOutput() {
+    const value = outputText.value;
+    if (!value) { setStatus('No hay resultado para copiar.', 'error'); return; }
     try {
-      await navigator.clipboard.writeText(c.output);
-      const btn = detectResults.querySelector('[data-detect-copy="' + index + '"]');
-      if (btn) {
-        const old = btn.textContent;
-        btn.textContent = 'Copiado';
-        setTimeout(() => { btn.textContent = old; }, 1200);
-      }
+      await navigator.clipboard.writeText(value);
+      copyBtn.classList.add('is-copied');
+      const t = copyBtn.querySelector('.copy-text'); if (t) t.textContent = 'Copiado';
+      setStatus('Resultado copiado al portapapeles.', 'ok');
+      setTimeout(() => { copyBtn.classList.remove('is-copied'); if (t) t.textContent = 'Copiar'; }, 1400);
     } catch (e) {
-      const ta = document.createElement('textarea');
-      ta.value = c.output;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand('copy'); } catch (_) {}
-      document.body.removeChild(ta);
+      outputText.select();
+      document.execCommand('copy');
+      setStatus('Resultado copiado.', 'ok');
     }
   }
 
-  function openDetectCandidate(index) {
-    const c = lastDetectCandidates[index];
-    if (!c) return;
-    inputText.value = detectInput.value;
-    const first = c.stages[0];
-    if (first) {
-      methodSelect.value = first.method;
-      setDirection(first.direction);
-      if (first.shift !== undefined) shiftInput.value = String(first.shift);
-      if (first.key !== undefined) keyInput.value = first.key;
-    }
+  function swapPanels() {
+    const out = outputText.value;
+    if (!out) { setStatus('No hay resultado para intercambiar.', 'error'); return; }
+    inputText.value = out;
+    setDirection(getDirection() === 'encode' ? 'decode' : 'encode');
     updateMethodUI();
     runTransform();
     updateCounts();
-    if (c.stages.length > 1) {
-      setStatus('Pasos: ' + c.chain + '. Usa «Intercambiar» para aplicar el siguiente.', 'ok');
-    }
-    showView('tool');
   }
 
-  // -----------------------------
-  // View / navigation
-  // -----------------------------
-  function showView(name, options) {
-    const opts = options || {};
-    const views = { tool: viewTool, methods: viewMethods, detect: viewDetect };
-    Object.keys(views).forEach((key) => {
-      if (views[key]) views[key].classList.toggle('is-hidden', key !== name);
-    });
-
-    navLinks.forEach((btn) => {
-      const active = btn.getAttribute('data-view') === name;
-      btn.classList.toggle('is-active', active);
-      if (active) btn.setAttribute('aria-current', 'page');
-      else btn.removeAttribute('aria-current');
-    });
-
-    if (name === 'methods') renderMethodsPage();
-    if (name === 'detect') {
-      if (hasCurrentAnalysis()) renderDetectResults(lastDetectCandidates, { animate: false, analyzed: true });
-      else renderDetectResults([]);
-    }
-    if (opts.scroll !== false) window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  function escapeHtml(str) {
-    return String(str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
-  }
-
-  function renderMethodsPage() {
-    if (!methodsGrid) return;
-    const entries = Object.keys(METHODS).map((key) => ({ key: key, meta: METHODS[key] }));
-    if (methodsCount) methodsCount.textContent = String(entries.length);
-
-    methodsGrid.innerHTML = entries.map((entry, index) => {
-      const m = entry.meta;
-      const num = String(index + 1).padStart(2, '0');
-      const badges = [];
-      if (m.usesKey) badges.push('<span class="method-card-badge is-key">Requiere clave</span>');
-      if (m.usesShift) badges.push('<span class="method-card-badge">Desplazamiento</span>');
-      if (!m.usesKey && !m.usesShift) badges.push('<span class="method-card-badge">Sin clave</span>');
-      const notes = (m.notes || []).map((n) => '<li>' + escapeHtml(n) + '</li>').join('');
-      return '' +
-        '<article class="method-card" id="method-card-' + escapeHtml(entry.key) + '">' +
-          '<div class="method-card-head">' +
-            '<div class="method-card-title-wrap">' +
-              '<span class="method-card-index">' + num + '</span>' +
-              '<h2 class="method-card-title">' + escapeHtml(m.name) + '</h2>' +
-            '</div>' +
-            '<div class="method-card-badges">' + badges.join('') + '</div>' +
-          '</div>' +
-          '<p class="method-card-desc">' + escapeHtml(m.description || m.hint) + '</p>' +
-          '<div class="method-card-example">' +
-            '<div class="example-row"><span class="example-tag">Entrada</span><code class="example-text">' + escapeHtml(m.exampleIn || '') + '</code></div>' +
-            '<div class="example-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 5v14m0 0 4-4m-4 4-4-4"/></svg></div>' +
-            '<div class="example-row"><span class="example-tag example-tag-out">Salida</span><code class="example-text">' + escapeHtml(m.exampleOut || '') + '</code></div>' +
-          '</div>' +
-          '<ul class="method-card-notes">' + notes + '</ul>' +
-          '<div class="method-card-footer">' +
-            '<button type="button" class="method-card-use" data-use-method="' + escapeHtml(entry.key) + '">' +
-              '<span>Usar este método</span>' +
-              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14m-6-5 5 5-5 5"/></svg>' +
-            '</button>' +
-          '</div>' +
-        '</article>';
-    }).join('');
-  }
-
-  function openMethodFromGuide(methodKey) {
-    if (METHODS[methodKey]) {
-      methodSelect.value = methodKey;
-      updateMethodUI();
-      runTransform();
-    }
-    showView('tool');
-  }
-
-  // -----------------------------
-  // Actions
-  // -----------------------------
-  function toggleMethodInfo() {
-    if (!methodInfo || !methodInfoToggle) return;
-    const collapsed = methodInfo.classList.toggle('is-collapsed');
-    methodInfoToggle.setAttribute('aria-expanded', String(!collapsed));
-  }
-  async function copyOutput() {
-    const value = outputText.value;
-    if (!value) {
-      setStatus('No hay resultado para copiar.', 'error');
-      return;
-    }
-
-    try {
-      await navigator.clipboard.writeText(value);
-      showCopiedState();
-      setStatus('Resultado copiado al portapapeles.', 'ok');
-    } catch (e) {
-      // Fallback for older browsers / restricted contexts
-      outputText.removeAttribute('readonly');
-      outputText.select();
-      outputText.setSelectionRange(0, value.length);
-      let ok = false;
-      try {
-        ok = document.execCommand('copy');
-      } catch (_) {
-        ok = false;
-      }
-      outputText.setAttribute('readonly', '');
-      window.getSelection().removeAllRanges();
-
-      if (ok) {
-        showCopiedState();
-        setStatus('Resultado copiado al portapapeles.', 'ok');
-      } else {
-        setStatus('No se pudo copiar automáticamente. Selecciona el texto y cópialo manualmente.', 'error');
-      }
-    }
-  }
-
-  let copyTimer = null;
-  function showCopiedState() {
-    copyBtn.classList.add('is-copied');
-    const textEl = copyBtn.querySelector('.copy-text');
-    if (textEl) textEl.textContent = 'Copiado';
-    clearTimeout(copyTimer);
-    copyTimer = setTimeout(() => {
-      copyBtn.classList.remove('is-copied');
-      if (textEl) textEl.textContent = 'Copiar';
-    }, 1600);
-  }
-
-  function swapTexts() {
-    const out = outputText.value;
-    if (!out && !inputText.value) return;
-
-    // Swap content
-    inputText.value = out;
-
-    // Flip direction when appropriate
-    const method = METHODS[getMethod()];
-    if (method.supportsDirection) {
-      const current = getDirection();
-      setDirection(current === 'encode' ? 'decode' : 'encode');
-    }
-
-    updateMethodUI();
-    runTransform();
-    inputText.focus();
-  }
-
-  function clearInput() {
+  function clearAll() {
     inputText.value = '';
     outputText.value = '';
     updateCounts();
-    setStatus('Listo para transformar.', null);
+    setStatus('Texto borrado. Listo para transformar.', 'ok');
     inputText.focus();
   }
 
-  function clampShift() {
-    const value = getShift();
-    shiftInput.value = String(value);
-    return value;
+  async function pasteFromClipboard() {
+    try {
+      const text = await navigator.clipboard.readText();
+      if (typeof text === 'string') {
+        inputText.value = text;
+        updateCounts();
+        runTransform();
+        setStatus('Texto pegado desde el portapapeles.', 'ok');
+      }
+    } catch (e) {
+      setStatus('No se pudo leer el portapapeles. Pega con Ctrl+V.', 'error');
+      inputText.focus();
+    }
+  }
+
+  function downloadOutput() {
+    const value = outputText.value;
+    if (!value) { setStatus('No hay resultado para descargar.', 'error'); return; }
+    const blob = new Blob([value], { type: 'text/plain;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'criptotexto-resultado.txt';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 500);
+    setStatus('Archivo .txt descargado.', 'ok');
+  }
+
+  function loadTextFile(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      inputText.value = String(reader.result || '');
+      updateCounts();
+      runTransform();
+      setStatus('Archivo cargado: ' + file.name, 'ok');
+    };
+    reader.onerror = () => setStatus('No se pudo leer el archivo.', 'error');
+    reader.readAsText(file);
+  }
+
+  function loadExample() {
+    const methodKey = getMethod();
+    const m = METHODS[methodKey];
+    inputText.value = (m && m.exampleIn) ? m.exampleIn.replace(/\s*\(clave:.*\)$/,'').replace(/\s*\(.*\)$/,'') : 'Hola mundo';
+    // Keep key default for keyed methods
+    if (methodKey === 'vigenere') { if (!keyInput.value) keyInput.value = 'CLAVE'; setDirection('encode'); }
+    else if (methodKey === 'xor') { if (!keyInput.value) keyInput.value = 'CLAVE'; setDirection('encode'); }
+    else if (methodKey === 'a1z26') { inputText.value = 'HOLA'; setDirection('encode'); }
+    else if (methodKey === 'morse') { inputText.value = 'SOS'; setDirection('encode'); }
+    else if (methodKey === 'binary') { inputText.value = 'Hi'; setDirection('encode'); }
+    else if (methodKey === 'hex') { inputText.value = 'Hola'; setDirection('encode'); }
+    else if (methodKey === 'base64') { inputText.value = 'Hola mundo'; setDirection('encode'); }
+    else if (methodKey === 'base32') { inputText.value = 'Hola'; setDirection('encode'); }
+    else if (methodKey === 'url') { inputText.value = 'hola mundo?'; setDirection('encode'); }
+    else if (methodKey === 'railfence') { inputText.value = 'HOLA MUNDO'; setDirection('encode'); }
+    else if (methodKey === 'caesar') { inputText.value = 'HOLA MUNDO'; setDirection('encode'); }
+    else if (methodKey === 'rot47') { inputText.value = 'Hola!'; setDirection('encode'); }
+    else { inputText.value = (m && m.exampleIn) ? m.exampleIn : 'Hola mundo'; }
+    updateCounts();
+    runTransform();
+    setStatus('Ejemplo cargado para ' + (m ? m.name : 'el método') + '.', 'ok');
+  }
+
+  function randomKey() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+    const arr = new Uint32Array(14);
+    if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(arr);
+    else for (let i=0;i<arr.length;i++) arr[i] = Math.floor(Math.random()*chars.length);
+    let out = '';
+    for (let i=0;i<arr.length;i++) out += chars[arr[i] % chars.length];
+    keyInput.value = out;
+    runTransform();
+    saveSettings();
+    setStatus('Clave aleatoria generada.', 'ok');
+  }
+
+  function toggleKeyVisibility() {
+    if (!keyInput) return;
+    const show = keyInput.type === 'password' || keyInput.dataset.hidden === '1';
+    // we use data-hidden to toggle visual masking while keeping type text for easy copy
+    if (keyInput.dataset.hidden === '1') {
+      keyInput.dataset.hidden = '0';
+      keyInput.style.webkitTextSecurity = '';
+      keyInput.style.textSecurity = '';
+      toggleKeyVisibilityBtn.setAttribute('aria-label', 'Ocultar clave');
+      toggleKeyVisibilityBtn.title = 'Ocultar clave';
+    } else {
+      keyInput.dataset.hidden = '1';
+      keyInput.style.webkitTextSecurity = 'disc';
+      keyInput.style.textSecurity = 'disc';
+      toggleKeyVisibilityBtn.setAttribute('aria-label', 'Mostrar clave');
+      toggleKeyVisibilityBtn.title = 'Mostrar clave';
+    }
+  }
+
+  // -----------------------------
+  // Theme / share / settings
+  // -----------------------------
+  const THEME_KEY = 'criptotexto_theme';
+  const SETTINGS_KEY = 'criptotexto_settings';
+
+  function applyTheme(theme, persist) {
+    const dark = theme === 'dark';
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    if (themeToggleBtn) {
+      themeToggleBtn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+      themeToggleBtn.setAttribute('aria-label', dark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro');
+      themeToggleBtn.title = dark ? 'Modo claro' : 'Modo oscuro';
+    }
+    if (persist) { try { localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light'); } catch (e) {} }
+  }
+
+  function loadTheme() {
+    let t = 'light';
+    try { t = localStorage.getItem(THEME_KEY) || t; } catch (e) {}
+    if (!localStorage.getItem(THEME_KEY)) {
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      t = prefersDark ? 'dark' : 'light';
+    }
+    applyTheme(t, false);
+  }
+
+  function saveSettings() {
+    try {
+      const s = { m: getMethod(), d: getDirection(), s: shiftInput.value, k: keyInput.value, r: railInput ? railInput.value : '3', es: !!(spanishAlphaToggle && spanishAlphaToggle.checked) };
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(s));
+    } catch (e) {}
+  }
+
+  function loadSettings() {
+    try {
+      const raw = localStorage.getItem(SETTINGS_KEY);
+      if (!raw) return;
+      const s = JSON.parse(raw);
+      applySettingsObject(s);
+    } catch (e) {}
+  }
+
+  function applySettingsObject(s) {
+    if (!s || typeof s !== 'object') return;
+    if (s.m && METHODS[s.m]) methodSelect.value = s.m;
+    if (s.d === 'encode' || s.d === 'decode') setDirection(s.d);
+    if (s.s !== undefined) shiftInput.value = String(s.s);
+    if (s.k !== undefined && typeof s.k === 'string') keyInput.value = s.k;
+    if (s.r !== undefined && railInput) railInput.value = String(s.r);
+    if (spanishAlphaToggle && typeof s.es === 'boolean') spanishAlphaToggle.checked = s.es;
+  }
+
+  function loadFromURL() {
+    try {
+      const p = new URLSearchParams(window.location.search);
+      if (!p.has('m') && !p.has('method')) return;
+      const s = {
+        m: p.get('m') || p.get('method'),
+        d: p.get('d') || p.get('dir') || 'encode',
+        s: p.get('s') || p.get('shift'),
+        k: p.get('k') || p.get('key') || undefined,
+        r: p.get('r') || p.get('rails') || undefined,
+        es: p.get('es') === '1'
+      };
+      applySettingsObject(s);
+    } catch (e) {}
+  }
+
+
+  async function copyText(text) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (e) {}
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+
+  function openShareDialog(link, hasKey) {
+    const dlg = document.getElementById('shareDialog');
+    const input = document.getElementById('shareLinkInput');
+    const hint = document.getElementById('shareHint');
+    const desc = document.getElementById('shareDesc');
+    const copyBtn = document.getElementById('shareCopyBtn');
+    if (!dlg || !input) return;
+    input.value = link;
+    if (copyBtn) copyBtn.textContent = 'Copiar enlace';
+    if (desc) desc.textContent = hasKey
+      ? 'Este enlace abre la web con el mismo método, dirección y clave. No incluye tu texto.'
+      : 'Este enlace abre la web con el mismo método y los mismos ajustes. No incluye tu texto.';
+    if (hint) {
+      const notes = [];
+      if (hasKey) notes.push('El enlace contiene la clave: compártelo solo con quien debe conocerla.');
+      if (window.location.protocol === 'file:' || window.location.protocol === 'oc-preview:') notes.push('Estás en un archivo local; para compartirlo con otras personas, súbelo a GitHub Pages.');
+      hint.textContent = notes.join(' ');
+      hint.hidden = notes.length === 0;
+    }
+    dlg.hidden = false;
+    setTimeout(() => { try { input.focus(); input.select(); } catch (e) {} }, 30);
+  }
+
+  function closeShareDialog() {
+    const dlg = document.getElementById('shareDialog');
+    if (dlg) dlg.hidden = true;
+  }
+
+  async function shareConfig() {
+    try {
+      const url = new URL(window.location.href);
+      url.search = '';
+      const p = url.searchParams;
+      p.set('m', getMethod());
+      p.set('d', getDirection());
+      if (METHODS[getMethod()] && METHODS[getMethod()].usesShift) p.set('s', String(getShift()));
+      if (METHODS[getMethod()] && METHODS[getMethod()].usesRail && railInput) p.set('r', String(railInput.value || '3'));
+      const hasKey = !!(METHODS[getMethod()] && METHODS[getMethod()].usesKey && keyInput && keyInput.value);
+      if (hasKey) p.set('k', keyInput.value);
+      if (useSpanish()) p.set('es', '1');
+      const link = url.toString();
+      openShareDialog(link, hasKey);
+      const ok = await copyText(link);
+      const t = document.getElementById('shareBtnText');
+      const copyBtn = document.getElementById('shareCopyBtn');
+      if (ok) {
+        if (t) { t.textContent = '¡Enlace copiado!'; setTimeout(() => { t.textContent = 'Compartir'; }, 1500); }
+        if (copyBtn) copyBtn.textContent = '¡Copiado!';
+        setStatus('Enlace copiado. Abre la web con esta misma configuración (sin incluir el texto).', 'ok');
+      } else {
+        setStatus('Copia el enlace desde la ventana con el botón o con Ctrl+C.', 'error');
+      }
+    } catch (e) { setStatus('No se pudo generar el enlace.', 'error'); }
+  }
+
+  // -----------------------------
+  // Detector
+  // -----------------------------
+  // Reference corpus of natural Spanish & English to learn common letter pairs/triples
+  const LANG_CORPUS = (
+    'la casa del arbol esta cerca del parque y el gato duerme sobre la mesa con el perro pequeño ' +
+    'hola buenos dias como estas muy bien gracias por tu ayuda nos vemos manana en el centro ' +
+    'este es un mensaje secreto para ti la clave correcta permite descifrar el texto oculto ' +
+    'quiero saber donde esta la estacion porque tengo que viajar con mis amigos esta noche ' +
+    'los ninos juegan en la calle mientras las madres hablan de la vida y del tiempo ' +
+    'no puedo hacerlo ahora pero podre terminarlo despues si me das un poco mas de tiempo ' +
+    'el agua es fria y el cielo esta azul hay muchas nubes y hace buen tiempo para caminar ' +
+    'me gusta leer libros escuchar musica y escribir cartas a mis amigos y a mi familia ' +
+    'por favor abre la puerta con cuidado y cierra la ventana antes de salir de la habitacion ' +
+    'cuando llegues a casa llamame para que podamos hablar de lo que paso hoy en la oficina ' +
+    'mi nombre es hugo asensio macia y esta pagina sirve para cifrar y descifrar mensajes ' +
+    'pulsa analizar texto para descubrir como esta cifrado el mensaje y ver los resultados ' +
+    'el perro corre por el jardin y los pajaros cantan en los arboles mientras sale el sol ' +
+    'tengo una pregunta sobre el trabajo de hoy y quiero saber si puedes ayudarme manana ' +
+    'necesito comprar pan leche huevos y fruta en el supermercado antes de volver a casa ' +
+    'hoy hace mucho calor y me voy a la playa con mis primos para nadar y descansar un rato ' +
+    'el tren sale a las ocho de la manana y llegamos al mediodia si no hay ningun retraso ' +
+    'podemos quedar en la biblioteca para estudiar y luego ir a comer algo al restaurante ' +
+    'me encanta esta cancion y la escucho todos los dias mientras camino hacia el trabajo ' +
+    'no olvides traer el paraguas porque parece que va a llover durante toda la tarde ' +
+    'ella me dijo que el libro estaba en la mesa junto a la ventana y la llave debajo de la silla ' +
+    'nadie sabe donde esta el tesoro escondido pero la pista esta en el ultimo mensaje ' +
+    'hello this is a secret message for you please read it carefully and tell me what you think ' +
+    'the quick brown fox jumps over the lazy dog while the sun shines on the quiet little town ' +
+    'we should meet tomorrow at the station near the park to discuss the plan for the weekend ' +
+    'thank you very much for your help i really appreciate it and i hope to see you again soon ' +
+    'good morning how are you today i am fine thanks and what about you are you ready to go ' +
+    'she said that the book was on the table next to the window and the key was under the chair ' +
+    'nothing is impossible if you work hard and believe in yourself every day of your life ' +
+    'the weather is nice today so let us go for a walk in the forest and enjoy the fresh air ' +
+    'i need to buy bread milk eggs and fruit at the store before i go back home this evening ' +
+    'can you please tell me where the train station is i have to catch a bus at five o clock'
+  ).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const BIGRAMS = new Set(), TRIGRAMS = new Set();
+  for (let i = 1; i < LANG_CORPUS.length; i++) BIGRAMS.add(LANG_CORPUS[i - 1] + LANG_CORPUS[i]);
+  for (let i = 2; i < LANG_CORPUS.length; i++) TRIGRAMS.add(LANG_CORPUS.slice(i - 2, i + 1));
+  const COMMON_WORDS = new Set((
+    'de la que el en y a los se del las un por con no una su para es al lo como mas pero sus le ya o este ha si porque esta son entre cuando muy sin sobre tambien me hasta hay donde quien desde todo nos durante todos uno les ni contra otros ese eso ante ellos esto mi antes algunos unos yo otro otras otra tanto esa estos mucho quienes nada muchos cual poco ella estar estas algunas algo nosotros mis tu te ti tus ellas os mio mia mios mias tuyo tuya suyo suya nuestro nuestra nuestros nuestras vuestro vuestra esos esas estoy estamos estan estado estaba siendo ambos poder puede puedo hacer hace hago saber solo vez bien aqui ahi alli atras hola mundo texto mensaje secreto clave cifrado descifrar cifrar gracias buenos dias noches favor quiero puedes tiene tengo vamos casa gato perro parque agua cielo sol puerta ventana noche manana libro carta familia amigo amiga tiempo vida trabajo oficina estacion calle nino nina madre padre persona gente parte lugar cosa nombre numero letra palabra frase ejemplo codigo binario hex base analizar pulsa resultados pagina hugo asensio macia necesito comprar pan leche huevos fruta supermercado volver tarde tren playa calor estudiar comer ' +
+    'the be to of and a in that have i it for not on with he as you do at this but his by from they we say her she or an will my one all would there their what so up out if about who get which go me when make can like time no just him know take people into year your good some could them see other than then now look only come its over think also back after use two how our work first well way even new want because any these give day most us is are was were has had did does said hello thank good please buy bread milk eggs fruit store before evening'
+  ).normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/\s+/));
+  const WORD_STARTERS = new Set((
+    'de la el que en y a los se las un por con no una su para es al lo como mas pero sus le ya o este ha si porque esta son entre cuando muy sin sobre tambien me hasta hay donde quien desde todo nos uno les ni otros ese eso ellos esto mi algunos unos yo otro otras otra tanto esa estos mucho nada quienes poco ella algo nosotros mis tu te tus ellas mio mia tuyo tuya nuestro nuestra vuestro vuestra esos esas estoy estamos estan estado estaba ambos poder puede puedo hacer hace hago saber solo vez bien aqui ahi alli hola mundo texto mensaje secreto clave cifrado descifrar gracias buenos dias favor quiero puedes tiene tengo vamos necesito comprar tren hoy manana si ' +
+    'the be to of and a in that have i it for not on with he as you do at this but his by from they we say her she or an will my one all would there their what so up out if about who get which go me when make can like time no just him know take people into year your good some could them see other than then now look only come its over think also back after use two how our work first well way even new want because any these give day most us is are was were has had did does said hello thank good please'
+  ).normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/\s+/));
+  const VOWELS = 'aeiou';
+  const RARE_LETTERS = 'qxzkwjvbfgpy';
+  const PUNCT_CHARS = /[.,!?;:'"\-()¿¡]/;
+
+  function scoreText(text) {
+    if (!text) return -9999;
+    const raw = text.slice(0, 5000);
+    if (raw.includes('\uFFFD') || /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(raw)) return -9999; // mojibake / control bytes are never readable
+    const lower = raw.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const len = Array.from(raw).length || 1;
+    let letters = 0, spaces = 0, weird = 0, rare = 0, clean = 0;
+    const letterOnly = [];
+    for (const ch of lower) {
+      if (ch >= 'a' && ch <= 'z') {
+        letters++; letterOnly.push(ch); clean++;
+        if (RARE_LETTERS.includes(ch)) rare++;
+      } else if (PUNCT_CHARS.test(ch) || /\s/.test(ch) || /[0-9]/.test(ch)) {
+        clean++;
+        if (/\s/.test(ch)) spaces++;
+      } else if (ch === '\uFFFD' || (ch.codePointAt(0) < 32 && ch !== '\n' && ch !== '\r' && ch !== '\t')) {
+        weird += 3;
+      }
+    }
+    const cleanRatio = clean / len;
+    const words = lower.match(/[a-z]{2,}/g) || [];
+    let bigHit = 0, bigTot = 0, triHit = 0, triTot = 0;
+    for (let i = 1; i < letterOnly.length; i++) { bigTot++; if (BIGRAMS.has(letterOnly[i - 1] + letterOnly[i])) bigHit++; }
+    for (let i = 2; i < letterOnly.length; i++) { triTot++; if (TRIGRAMS.has(letterOnly.slice(i - 2, i + 1).join(''))) triHit++; }
+    const vowelCount = letterOnly.filter(c => VOWELS.includes(c)).length;
+    const vowelRatio = letters ? vowelCount / letters : 0;
+    const bigramRatio = bigTot ? bigHit / bigTot : 0;
+    const trigramRatio = triTot ? triHit / triTot : 0;
+    let maxCons = 0, curCons = 0, maxVow = 0, curVow = 0;
+    for (const ch of letterOnly) {
+      if (VOWELS.includes(ch)) { curVow++; curCons = 0; maxVow = Math.max(maxVow, curVow); }
+      else { curCons++; curVow = 0; maxCons = Math.max(maxCons, curCons); }
+    }
+    let known = 0, plausible = 0, badWords = 0, starters = 0;
+    for (const w of words) {
+      const isKnown = COMMON_WORDS.has(w);
+      if (isKnown) known++;
+      if (WORD_STARTERS.has(w)) starters++;
+      const wv = (w.match(/[aeiou]/g) || []).length / w.length;
+      let mc = 0, cc = 0;
+      for (const ch of w) { if (VOWELS.includes(ch)) cc = 0; else mc = Math.max(mc, ++cc); }
+      let bh = 0, bt = 0;
+      for (let i = 1; i < w.length; i++) { bt++; if (BIGRAMS.has(w[i - 1] + w[i])) bh++; }
+      const br = bt ? bh / bt : 0;
+      if (isKnown || (wv >= 0.2 && wv <= 0.75 && mc <= 3 && (br >= 0.55 || (w.length <= 4 && br >= 0.4)))) plausible++;
+      if (w.length >= 6 && (wv < 0.2 || mc >= 4)) badWords++;
+    }
+    const wN = Math.max(1, words.length);
+    const knownRatio = known / wN;
+    const plausibleRatio = plausible / wN;
+    const starterRatio = starters / wN;
+    const spaceBonus = words.length >= 2 ? Math.min(spaces / wN, 0.5) * 10 : 0;
+    let score = 0;
+    score += cleanRatio * 14;
+    score += Math.min(letters / len, 0.95) * 8;
+    score += plausibleRatio * 26;
+    score += knownRatio * 24;
+    score += starterRatio * 8;
+    score += bigramRatio * 12 + trigramRatio * 8;
+    score += spaceBonus;
+    if (words.length >= 2 && knownRatio === 0 && starterRatio < 0.2) score -= 16;
+    if (vowelRatio < 0.22) score -= 22 + (0.22 - vowelRatio) * 60;
+    else if (vowelRatio > 0.72) score -= 16;
+    if (maxCons >= 5) score -= 28;
+    else if (maxCons === 4) score -= 12;
+    if (maxVow >= 4) score -= 10;
+    score -= badWords * 6;
+    score -= (rare / Math.max(1, letters)) * 18;
+    if (words.length === 1 && words[0].length >= 8 && !COMMON_WORDS.has(words[0])) score -= 25;
+    if (/(.)\1{5,}/.test(lower)) score -= 12;
+    const longWords = words.filter(w => w.length >= 4);
+    const revLong = longWords.filter(w => COMMON_WORDS.has(w.split('').reverse().join('')) || WORD_STARTERS.has(w.split('').reverse().join(''))).length;
+    if (longWords.length >= 2 && revLong / longWords.length >= 0.4) score -= 45;
+    score -= (1 - cleanRatio) * 150;
+    if (letterOnly.length >= 20) score -= Math.max(0, 0.5 - trigramRatio) * 140;
+    score -= weird * 25;
+    return Math.round(score * 10) / 10;
+  }
+  function isReadable(score) { return score >= 38; }
+  function confidenceInfo(score) {
+    if (score >= 68) return { label: 'Muy probable', cls: 'high' };
+    if (score >= 50) return { label: 'Probable', cls: 'mid' };
+    return { label: 'Posible', cls: 'low' };
+  }
+
+  let lastDetectCandidates = [];
+  let lastDetectSig = '';
+  let detectFilter = 'all';
+
+  function currentDetectSignature() { return (detectInput.value || '') + '\n--\n' + (detectKeyInput ? detectKeyInput.value : '') + '\n--\n' + detectFilter + '\n--\n' + (useSpanish() ? 'es' : 'en'); }
+  function hasCurrentAnalysis() { return lastDetectSig === currentDetectSignature() && lastDetectCandidates.length >= 0 && lastDetectCandidates._ran === true; }
+
+  function makeCandidate(label, kind, method, direction, output, extra) {
+    const score = scoreText(output);
+    return Object.assign({ label, kind, method, direction, output, score }, extra || {});
+  }
+
+  function collectDetectCandidates(raw, key) {
+    const cands = [];
+    const seen = new Set();
+    function push(c) {
+      if (!c || typeof c.output !== 'string') return;
+      if (!c.output.trim()) return;
+      const norm = c.output.slice(0, 300);
+      const k = c.label + '|' + norm;
+      if (seen.has(k)) return;
+      seen.add(k);
+      cands.push(c);
+    }
+    function tryDecode(label, kind, method, fn) {
+      try { push(makeCandidate(label, kind, method, 'decode', fn(), {})); } catch (e) {}
+    }
+    const trimmed = raw.trim();
+    const hasKey = !!(key && key.trim());
+
+    // Base64
+    if (/^[A-Za-z0-9+/=\s]+$/.test(trimmed) && /[A-Za-z]/.test(trimmed)) tryDecode('Base64', 'encoding', 'base64', () => decodeBase64(trimmed));
+    // Base32
+    if (/^[A-Z2-7=\s]+$/i.test(trimmed) && /[A-Z]/i.test(trimmed)) tryDecode('Base32', 'encoding', 'base32', () => decodeBase32(trimmed));
+    // Hex
+    if (/^(0x)?[0-9a-fA-F\s]+$/.test(trimmed) && trimmed.replace(/[^0-9a-fA-F]/g,'').length >= 4) tryDecode('Hexadecimal', 'encoding', 'hex', () => transformHexDecode(trimmed));
+    // Binary
+    if (/^[01\s]+$/.test(trimmed) && trimmed.replace(/\s+/g,'').length >= 8) tryDecode('Binario', 'encoding', 'binary', () => transformBinaryDecode(trimmed));
+    // URL
+    if (/%[0-9A-Fa-f]{2}/.test(raw)) tryDecode('URL (%-encoding)', 'encoding', 'url', () => transformUrlDecode(raw));
+    // Morse
+    if (/^[.\-\/\s]+$/.test(trimmed) && /[.\-]/.test(trimmed)) tryDecode('Morse', 'encoding', 'morse', () => transformMorseDecode(trimmed));
+    // A1Z26
+    if (/^(\d{1,2}([\s\-\/]+|$))+/.test(trimmed) && /\d/.test(trimmed)) tryDecode('A1Z26 (números → letras)', 'encoding', 'a1z26', () => transformA1Z26Decode(trimmed));
+    // Reverse
+    push(makeCandidate('Invertir texto', 'encoding', 'reverse', 'decode', transformReverse(raw), {}));
+    // ROT47
+    push(makeCandidate('ROT47', 'cipher', 'rot47', 'decode', transformRot47(raw), {}));
+    // Atbash EN/ES
+    { const up = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'; const lo = up.toLowerCase();
+      const at = (t, U, L) => Array.from(t).map(ch => { const iu=U.indexOf(ch); if(iu!==-1) return U[U.length-1-iu]; const il=L.indexOf(ch); if(il!==-1) return L[L.length-1-il]; return ch; }).join('');
+      push(makeCandidate('Atbash (A-Z)', 'cipher', 'atbash', 'decode', at(raw, up, lo), { note: 'Alfabeto inglés' }));
+      const upes='ABCDEFGHIJKLMNÑOPQRSTUVWXYZ', loes=upes.toLowerCase();
+      push(makeCandidate('Atbash (español, con Ñ)', 'cipher', 'atbash', 'decode', at(raw, upes, loes), { note: 'Alfabeto español', useSpanish: true }));
+    }
+    // Caesar all shifts (both alphabets) - show as candidates but label nicely
+    for (const variant of [{name:'A-Z', up:'ABCDEFGHIJKLMNOPQRSTUVWXYZ', lo:'abcdefghijklmnopqrstuvwxyz', es:false}, {name:'español (Ñ)', up:'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ', lo:'abcdefghijklmnñopqrstuvwxyz', es:true}]) {
+      const len = variant.up.length;
+      for (let s = 1; s < len; s++) {
+        const out = Array.from(raw).map((ch) => { const iu=variant.up.indexOf(ch); if(iu!==-1) return variant.up[(iu - s + len*10)%len]; const il=variant.lo.indexOf(ch); if(il!==-1) return variant.lo[(il - s + len*10)%len]; return ch; }).join('');
+        push(makeCandidate('César · desplazamiento ' + s, 'cipher', 'caesar', 'decode', out, { shift: s, useSpanish: variant.es, alphabet: variant.name }));
+      }
+    }
+    // XOR with key
+    if (hasKey) {
+      try {
+        const compact = trimmed.replace(/\s+/g,'');
+        const bin = atob(compact);
+        const bytes = Uint8Array.from(bin, ch => ch.charCodeAt(0));
+        const keyBytes = new TextEncoder().encode(stripDiacritics(key).trim());
+        const outb = new Uint8Array(bytes.length);
+        for (let i=0;i<bytes.length;i++) outb[i] = bytes[i] ^ keyBytes[i % keyBytes.length];
+        push(makeCandidate('XOR con clave (desde Base64)', 'cipher', 'xor', 'decode', new TextDecoder('utf-8').decode(outb), { key }));
+      } catch(e) {}
+      try {
+        const keyBytes = new TextEncoder().encode(stripDiacritics(key).trim());
+        const bytes = new TextEncoder().encode(raw);
+        const outb = new Uint8Array(bytes.length);
+        for (let i=0;i<bytes.length;i++) outb[i] = bytes[i] ^ keyBytes[i % keyBytes.length];
+        push(makeCandidate('XOR con clave (directo)', 'cipher', 'xor', 'decode', new TextDecoder('utf-8').decode(outb), { key }));
+      } catch(e) {}
+      // Vigenere (ES/EN)
+      for (const variant of [{name:'A-Z', up:'ABCDEFGHIJKLMNOPQRSTUVWXYZ', es:false},{name:'español (Ñ)', up:'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ', es:true}]) {
+        try {
+          const rawKey = normalizeKeyLetters(key);
+          const keyShifts = Array.from(rawKey).map(k => variant.up.indexOf(k)).filter(v => v !== -1);
+          if (keyShifts.length) {
+            const lo = variant.up.toLowerCase(); const len = variant.up.length; let ki=0;
+            const out = Array.from(raw).map(ch => {
+              const iu = variant.up.indexOf(ch); const il = lo.indexOf(ch);
+              const alpha = iu!==-1?variant.up:(il!==-1?lo:null); const idx = iu!==-1?iu:il;
+              if (!alpha) return ch; const k = keyShifts[ki % keyShifts.length]; ki++; return alpha[(idx - k + len*10)%len];
+            }).join('');
+            push(makeCandidate('Vigenère ('+variant.name+') con clave', 'cipher', 'vigenere', 'decode', out, { key, useSpanish: variant.es }));
+          }
+        } catch(e) {}
+      }
+    } else {
+      push(makeCandidate('Vigenère / XOR', 'cipher', 'vigenere', 'decode', '(Indica una clave para probar Vigenère y XOR)', { info: true, score: -9999 }));
+    }
+
+    // Combined: Base64 -> Caesar (common)
+    try {
+      const b = decodeBase64(trimmed);
+      if (b && b !== raw) {
+        for (const variant of [{name:'A-Z', up:'ABCDEFGHIJKLMNOPQRSTUVWXYZ', lo:'abcdefghijklmnopqrstuvwxyz', es:false}, {name:'español (Ñ)', up:'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ', lo:'abcdefghijklmnñopqrstuvwxyz', es:true}]) {
+          const len = variant.up.length;
+          for (let s=1;s<len;s++) {
+            const out = Array.from(b).map((ch) => { const iu=variant.up.indexOf(ch); if(iu!==-1) return variant.up[(iu - s + len*10)%len]; const il=variant.lo.indexOf(ch); if(il!==-1) return variant.lo[(il - s + len*10)%len]; return ch; }).join('');
+            push(makeCandidate('Base64 + César · desplazamiento ' + s, 'cipher', 'caesar', 'decode', out, { shift:s, useSpanish:variant.es, alphabet:variant.name, chain:'Base64 → César' }));
+          }
+        }
+        push(makeCandidate('Base64 + ROT47', 'cipher', 'rot47', 'decode', transformRot47(b), { chain:'Base64 → ROT47' }));
+      }
+    } catch(e) {}
+
+    // filter
+    let filtered = cands.filter(c => !c.info);
+    if (detectFilter === 'cipher') filtered = filtered.filter(c => c.kind === 'cipher');
+    if (detectFilter === 'encoding') filtered = filtered.filter(c => c.kind === 'encoding');
+    filtered = filtered.filter(c => isReadable(c.score));
+    filtered.sort((a,b) => b.score - a.score || a.label.localeCompare(b.label));
+    // keep top 12
+    return filtered.slice(0, 12);
+  }
+
+  function escapeHtml(str) { return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+
+  function renderDetectResults(list, opts) {
+    const options = opts || {};
+    if (detectCount) detectCount.textContent = countChars(detectInput.value) + ' ' + pluralize(countChars(detectInput.value), 'carácter', 'caracteres');
+    if (!detectResults) return;
+    detectResults.innerHTML = '';
+    const analyzed = options.analyzed || list._analyzed;
+    if (!list.length) {
+      const msg = !detectInput.value.trim()
+        ? 'Pega un texto cifrado a la izquierda y pulsa «Analizar texto» para ver los posibles resultados.'
+        : (analyzed ? 'No se encontró ningún resultado claramente legible. Prueba con otra clave o revisa el texto.' : 'Texto listo. Pulsa «Analizar texto» para mostrar los posibles resultados.');
+      detectResults.innerHTML = '<div class="detect-empty"><strong>' + (analyzed ? 'Sin resultados legibles' : 'Listo para analizar') + '</strong>' + escapeHtml(msg) + '</div>';
+      if (detectResultsCount) detectResultsCount.textContent = '';
+      if (detectProgress) detectProgress.textContent = 'Pulsa «Analizar texto» cuando termines de escribir o pegar el mensaje.';
+      return;
+    }
+    if (detectResultsCount) detectResultsCount.textContent = list.length + ' ' + pluralize(list.length, 'resultado legible', 'resultados legibles');
+
+    list.forEach((c, idx) => {
+      const conf = confidenceInfo(c.score);
+      const isBest = idx === 0 && conf.cls === 'high';
+      const card = document.createElement('article');
+      card.className = 'detect-card' + (isBest ? ' is-top is-high' : '');
+      if (conf.cls === 'high' && !isBest) card.classList.add('is-high');
+      const meta = [];
+      meta.push(c.kind === 'cipher' ? 'Cifrado' : 'Codificación');
+      if (c.chain) meta.push(c.chain);
+      if (c.alphabet) meta.push('alfabeto ' + c.alphabet);
+      else if (c.shift !== undefined) meta.push('desplazamiento ' + c.shift);
+      if (c.key) meta.push('clave: ' + c.key);
+      if (c.note) meta.push(c.note);
+
+      const banner = isBest ? '<div class="detect-best-banner">✓ Coincidencia más probable</div>' : '';
+      const badge = conf.cls === 'high'
+        ? '<span class="detect-confidence is-high">Muy probable</span>'
+        : '<span class="detect-confidence is-' + (conf.cls === 'mid' ? 'medium' : 'low') + '">' + conf.label + '</span>';
+
+      card.innerHTML = ''
+        + banner
+        + '<div class="detect-card-head">'
+        +   '<div class="detect-card-method">'
+        +     '<p class="detect-card-title">' + escapeHtml(c.label) + '</p>'
+        +     '<div class="detect-card-chain">' + escapeHtml(meta.join(' · ')) + '</div>'
+        +   '</div>'
+        +   badge
+        + '</div>'
+        + '<p class="detect-output">' + escapeHtml(c.output) + '</p>'
+        + '<div class="detect-card-actions">'
+        +   '<span class="detect-card-score">Legibilidad: ' + Math.min(100, Math.max(0, Math.round(c.score))) + '/100</span>'
+        +   '<div class="detect-card-btns">'
+        +     '<button type="button" class="detect-small-btn detect-copy-btn">Copiar</button>'
+        +     '<button type="button" class="detect-small-btn detect-use-btn">Abrir en transcriptor</button>'
+        +   '</div>'
+        + '</div>';
+
+      card.querySelector('.detect-copy-btn').addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(c.output); setStatus('Resultado copiado.', 'ok'); } catch(e) { setStatus('No se pudo copiar.', 'error'); }
+      });
+      card.querySelector('.detect-use-btn').addEventListener('click', () => {
+        const src = rawDetectInput();
+        if (c.chain) {
+          // Chain result: can't be represented as one method setting. Load source+result directly.
+          inputText.value = src;
+          outputText.value = c.output;
+          updateCounts();
+          showView('tool');
+          setStatus('Resultado cargado (' + c.label + '). Es una cadena de pasos, por eso se muestra el resultado directamente.', 'ok');
+          return;
+        }
+        if (c.method && METHODS[c.method]) {
+          methodSelect.value = c.method;
+          if (c.useSpanish !== undefined && spanishAlphaToggle) spanishAlphaToggle.checked = !!c.useSpanish;
+          if (c.shift !== undefined) shiftInput.value = String(c.shift);
+          if (c.rail !== undefined && railInput) railInput.value = String(c.rail);
+          if (c.key !== undefined && keyInput) keyInput.value = c.key;
+          setDirection(c.direction || 'decode');
+          updateMethodUI();
+        }
+        inputText.value = src;
+        updateCounts();
+        runTransform();
+        if (!outputText.value && c.output) outputText.value = c.output;
+        // if single-step result differs slightly, prefer candidate output
+        if (c.output && outputText.value.trim() !== c.output.trim() && !c.chain) {
+          // keep transform result (it's the authoritative one for the selected method)
+        }
+        showView('tool');
+        setStatus('Resultado cargado en el transcriptor (' + c.label + ').', 'ok');
+      });
+      detectResults.appendChild(card);
+    });
+
+    // Caesar rotations explorer
+    const details = document.createElement('details');
+    details.className = 'detect-rotations';
+    const summary = document.createElement('summary');
+    summary.textContent = 'Ver todas las combinaciones César';
+    details.appendChild(summary);
+
+    const head = document.createElement('div');
+    head.className = 'detect-rotations-head';
+    const hint = document.createElement('span');
+    hint.className = 'detect-rotations-hint';
+    hint.textContent = 'Pulsa una rotación para abrirla en el transcriptor';
+    const alphas = document.createElement('div');
+    alphas.className = 'detect-rot-alphabets';
+    const alphaBtns = [
+      { id: 'en', label: 'A-Z (26)' },
+      { id: 'es', label: 'Con Ñ (27)' }
+    ].map((a) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'detect-rot-alpha-btn' + (a.id === 'en' ? ' is-active' : '');
+      b.textContent = a.label;
+      alphas.appendChild(b);
+      return { id: a.id, btn: b };
+    });
+    head.appendChild(hint);
+    head.appendChild(alphas);
+    details.appendChild(head);
+
+    const box = document.createElement('div');
+    box.className = 'detect-rotations-box';
+    details.appendChild(box);
+
+    let rotAlpha = 'en';
+    function renderRotRows() {
+      box.innerHTML = '';
+      const variant = rotAlpha === 'es'
+        ? { up: 'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ', lo: 'abcdefghijklmnñopqrstuvwxyz' }
+        : { up: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', lo: 'abcdefghijklmnopqrstuvwxyz' };
+      const len = variant.up.length;
+      for (let s = 1; s < len; s++) {
+        const out = Array.from(rawDetectInput()).map(ch => {
+          const iu = variant.up.indexOf(ch); if (iu !== -1) return variant.up[(iu - s + len * 10) % len];
+          const il = variant.lo.indexOf(ch); if (il !== -1) return variant.lo[(il - s + len * 10) % len];
+          return ch;
+        }).join('');
+        const readable = scoreText(out) >= 50;
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.className = 'detect-rot-row' + (readable ? ' is-readable' : '');
+        row.innerHTML = '<span class="detect-rot-n">ROT ' + s + '</span><code class="detect-rot-out"></code>' + (readable ? '<span class="detect-rot-tag">Legible</span>' : '');
+        row.querySelector('code').textContent = out.slice(0, 140) || '(sin texto)';
+        row.addEventListener('click', () => {
+          inputText.value = rawDetectInput();
+          setDirection('decode');
+          methodSelect.value = 'caesar';
+          if (shiftInput) shiftInput.value = String(s);
+          if (spanishAlphaToggle) spanishAlphaToggle.checked = rotAlpha === 'es';
+          updateMethodUI();
+          runTransform();
+          updateCounts();
+          showView('tool');
+          setStatus('César · desplazamiento ' + s + ' (' + (rotAlpha === 'es' ? 'alfabeto español' : 'A-Z') + ') cargado en el transcriptor.', 'ok');
+        });
+        box.appendChild(row);
+      }
+    }
+    alphaBtns.forEach((a) => a.btn.addEventListener('click', () => {
+      rotAlpha = a.id;
+      alphaBtns.forEach(x => x.btn.classList.toggle('is-active', x.id === rotAlpha));
+      renderRotRows();
+    }));
+    renderRotRows();
+    detectResults.appendChild(details);
+
+    if (options.animate) {
+      detectResults.classList.remove('is-animating');
+      // force reflow
+      void detectResults.offsetWidth;
+      detectResults.classList.add('is-animating');
+      setTimeout(() => detectResults.classList.remove('is-animating'), 350);
+    }
+  }
+
+  function rawDetectInput() { return detectInput ? detectInput.value : ''; }
+
+  function focusDetectResults() {
+    if (!detectResultsWrap) return;
+    detectResultsWrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function runDetect(opts) {
+    const options = opts || {};
+    const raw = detectInput.value || '';
+    if (!raw.trim()) {
+      lastDetectCandidates = [];
+      lastDetectCandidates._ran = true;
+      lastDetectSig = currentDetectSignature();
+      renderDetectResults([], { analyzed: true });
+      setStatus('No hay texto para analizar.', 'error');
+      return;
+    }
+    const key = detectKeyInput ? detectKeyInput.value : '';
+    const list = collectDetectCandidates(raw, key);
+    list._analyzed = true;
+    list._ran = true;
+    lastDetectCandidates = list;
+    lastDetectSig = currentDetectSignature();
+    renderDetectResults(list, { animate: !!options.animate, analyzed: true });
+    if (options.scroll) focusDetectResults();
+  }
+
+  // -----------------------------
+  // Methods guide / navigation
+  // -----------------------------
+  function escapeHtmlText(s) { return escapeHtml(s); }
+
+  function renderMethodsPage() {
+    if (!methodsGrid) return;
+    methodsGrid.innerHTML = '';
+    const entries = Object.entries(METHODS);
+    if (methodsCountValue) methodsCountValue.textContent = String(entries.length);
+    if (methodsCount) methodsCount.textContent = String(entries.length);
+    entries.forEach(([key, m]) => {
+      const card = document.createElement('article');
+      card.className = 'method-card';
+      const kindLabel = m.kind === 'cipher' ? 'Cifrado' : 'Codificación';
+      const notes = (m.notes || []).map(n => '<li>' + escapeHtml(n) + '</li>').join('');
+      card.innerHTML = ''
+        + '<div class="method-card-head">'
+        +   '<div><p class="method-card-kind">' + kindLabel + '</p><h3 class="method-card-title">' + escapeHtml(m.name) + '</h3></div>'
+        +   '<button type="button" class="mini-btn method-use-btn" data-method="' + escapeHtml(key) + '">Usar</button>'
+        + '</div>'
+        + '<p class="method-card-desc">' + escapeHtml(m.description || m.hint || '') + '</p>'
+        + '<div class="method-card-example"><span class="example-label">Ejemplo</span> <code>' + escapeHtml(m.exampleIn || '') + '</code> <span class="example-arrow" aria-hidden="true">→</span> <code>' + escapeHtml(m.exampleOut || '') + '</code></div>'
+        + (notes ? '<ul class="method-card-notes">' + notes + '</ul>' : '')
+        + (m.tip ? '<p class="method-card-tip"><strong>Consejo:</strong> ' + escapeHtml(m.tip) + '</p>' : '');
+      methodsGrid.appendChild(card);
+    });
+    methodsGrid.querySelectorAll('.method-use-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const m = btn.getAttribute('data-method');
+        if (m && METHODS[m]) {
+          methodSelect.value = m;
+          updateMethodUI();
+          loadExample();
+          showView('tool');
+        }
+      });
+    });
+  }
+
+  function showView(name, opts) {
+    const options = opts || {};
+    [viewTool, viewMethods, viewDetect].forEach(v => { if (v) v.classList.toggle('is-hidden', v.id !== 'view-' + name); });
+    navLinks.forEach((b) => {
+      const active = b.getAttribute('data-view') === name;
+      b.classList.toggle('is-active', active);
+      if (active) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+    if (options.scroll !== false) { try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch(e) { window.scrollTo(0,0); } }
+    if (name === 'methods') renderMethodsPage();
   }
 
   // -----------------------------
   // Events
   // -----------------------------
-  inputText.addEventListener('input', runTransform);
+  function bindEvents() {
+    methodSelect.addEventListener('change', () => { updateMethodUI(); runTransform(); });
+    directionInputs.forEach((i) => i.addEventListener('change', () => { runTransform(); saveSettings(); }));
+    inputText.addEventListener('input', () => { updateCounts(); runTransform(); saveSettings(); });
+    if (shiftInput) shiftInput.addEventListener('input', () => { runTransform(); saveSettings(); });
+    if (shiftUp) shiftUp.addEventListener('click', () => { shiftInput.value = String(normalizeShift(Number(shiftInput.value) + 1)); runTransform(); saveSettings(); });
+    if (shiftDown) shiftDown.addEventListener('click', () => { shiftInput.value = String(normalizeShift(Number(shiftInput.value) - 1)); runTransform(); saveSettings(); });
+    document.querySelectorAll('[data-shift]').forEach((btn) => btn.addEventListener('click', () => { shiftInput.value = String(btn.getAttribute('data-shift')); runTransform(); saveSettings(); }));
+    if (spanishAlphaToggle) spanishAlphaToggle.addEventListener('change', () => { updateMethodUI(); runTransform(); saveSettings(); });
+    if (keyInput) keyInput.addEventListener('input', () => { runTransform(); saveSettings(); });
+    if (toggleKeyVisibilityBtn) toggleKeyVisibilityBtn.addEventListener('click', toggleKeyVisibility);
+    if (randomKeyBtn) randomKeyBtn.addEventListener('click', randomKey);
+    if (railInput) railInput.addEventListener('input', () => { runTransform(); saveSettings(); });
+    if (railUp) railUp.addEventListener('click', () => { railInput.value = String(Math.min(20, (parseInt(railInput.value||'3',10)||3)+1)); runTransform(); saveSettings(); });
+    if (railDown) railDown.addEventListener('click', () => { railInput.value = String(Math.max(2, (parseInt(railInput.value||'3',10)||3)-1)); runTransform(); saveSettings(); });
 
-  methodSelect.addEventListener('change', handleMethodChange);
+    if (copyBtn) copyBtn.addEventListener('click', copyOutput);
+    if (swapBtn) swapBtn.addEventListener('click', swapPanels);
+    if (clearBtn) clearBtn.addEventListener('click', clearAll);
+    if (pasteBtn) pasteBtn.addEventListener('click', pasteFromClipboard);
+    if (downloadBtn) downloadBtn.addEventListener('click', downloadOutput);
+    if (loadFileBtn && fileInput) { loadFileBtn.addEventListener('click', () => fileInput.click()); fileInput.addEventListener('change', (e) => { const f = e.target.files && e.target.files[0]; loadTextFile(f); fileInput.value = ''; }); }
+    if (loadExampleBtn) loadExampleBtn.addEventListener('click', loadExample);
 
-  directionInputs.forEach((input) => {
-    input.addEventListener('change', handleDirectionChange);
-  });
+    if (methodInfoToggle) methodInfoToggle.addEventListener('click', () => { const collapsed = methodInfo.classList.toggle('is-collapsed'); methodInfoToggle.setAttribute('aria-expanded', String(!collapsed)); });
 
-  shiftInput.addEventListener('input', () => {
-    clampShift();
-    runTransform();
-  });
-  shiftInput.addEventListener('change', () => {
-    clampShift();
-    runTransform();
-  });
+    navLinks.forEach((btn) => btn.addEventListener('click', () => showView(btn.getAttribute('data-view'))));
+    if (openMethodGuideBtn) openMethodGuideBtn.addEventListener('click', () => showView('methods'));
+    if (backToToolBtn) backToToolBtn.addEventListener('click', () => showView('tool'));
+    if (openDetectBtn) openDetectBtn.addEventListener('click', () => { showView('detect'); detectInput.focus(); });
 
-  shiftDown.addEventListener('click', () => {
-    const next = Math.max(-25, getShift() - 1);
-    shiftInput.value = String(next);
-    runTransform();
-  });
+    if (detectRunBtn) detectRunBtn.addEventListener('click', () => runDetect({ animate: true, scroll: true }));
+    if (detectClearBtn) detectClearBtn.addEventListener('click', () => { detectInput.value = ''; if (detectKeyInput) detectKeyInput.value = ''; lastDetectCandidates=[]; lastDetectCandidates._ran=false; lastDetectSig=''; renderDetectResults([], { analyzed:false }); detectInput.focus(); updateCounts(); });
+    if (detectInput) detectInput.addEventListener('input', () => { if (detectCount) detectCount.textContent = countChars(detectInput.value) + ' ' + pluralize(countChars(detectInput.value), 'carácter', 'caracteres'); });
+    detectFilterBtns.forEach((btn) => btn.addEventListener('click', () => {
+      detectFilterBtns.forEach(b => b.classList.remove('is-active'));
+      btn.classList.add('is-active');
+      detectFilter = btn.getAttribute('data-detect-filter') || 'all';
+      if (lastDetectCandidates && lastDetectCandidates._ran) runDetect({ animate: false, scroll: false });
+    }));
 
-  shiftUp.addEventListener('click', () => {
-    const next = Math.min(25, getShift() + 1);
-    shiftInput.value = String(next);
-    runTransform();
-  });
-
-  if (keyInput) {
-    keyInput.addEventListener('input', runTransform);
-  }
-
-  copyBtn.addEventListener('click', copyOutput);
-  swapBtn.addEventListener('click', swapTexts);
-  clearBtn.addEventListener('click', clearInput);
-  if (methodInfoToggle) {
-    methodInfoToggle.addEventListener('click', toggleMethodInfo);
-  }
-
-  if (openMethodGuideBtn) {
-    openMethodGuideBtn.addEventListener('click', () => {
-      const key = getMethod();
-      showView('methods', { scroll: false });
-      requestAnimationFrame(() => {
-        const card = document.getElementById('method-card-' + key);
-        if (card) {
-          card.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          card.classList.add('is-highlighted');
-          setTimeout(() => card.classList.remove('is-highlighted'), 1200);
-        } else {
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-      });
+    if (themeToggleBtn) themeToggleBtn.addEventListener('click', () => { const dark = document.documentElement.getAttribute('data-theme') === 'dark'; applyTheme(dark ? 'light' : 'dark', true); });
+    if (shareBtn) shareBtn.addEventListener('click', shareConfig);
+    const shareBackdrop = document.getElementById('shareBackdrop');
+    const shareCloseBtn = document.getElementById('shareCloseBtn');
+    const shareCancelBtn = document.getElementById('shareCancelBtn');
+    const shareCopyBtn = document.getElementById('shareCopyBtn');
+    const shareLinkInput = document.getElementById('shareLinkInput');
+    if (shareBackdrop) shareBackdrop.addEventListener('click', closeShareDialog);
+    if (shareCloseBtn) shareCloseBtn.addEventListener('click', closeShareDialog);
+    if (shareCancelBtn) shareCancelBtn.addEventListener('click', closeShareDialog);
+    if (shareCopyBtn && shareLinkInput) shareCopyBtn.addEventListener('click', async () => {
+      const ok = await copyText(shareLinkInput.value);
+      shareCopyBtn.textContent = ok ? '¡Copiado!' : 'Selecciona y copia';
+      if (!ok) { shareLinkInput.focus(); shareLinkInput.select(); }
+      setStatus(ok ? 'Enlace copiado.' : 'Selecciona el enlace y cópialo con Ctrl+C.', ok ? 'ok' : 'error');
     });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeShareDialog(); });
   }
-
-  navLinks.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const view = btn.getAttribute('data-view');
-      if (view) showView(view);
-    });
-  });
-
-  if (backToToolBtn) {
-    backToToolBtn.addEventListener('click', () => showView('tool'));
-  }
-
-  if (openDetectBtn) {
-    openDetectBtn.addEventListener('click', () => {
-      if (detectInput && inputText.value && !detectInput.value) {
-        detectInput.value = inputText.value;
-        lastAnalyzedSignature = '';
-        updateDetectCount();
-      }
-      showView('detect');
-    });
-  }
-
-  if (detectInput) {
-    detectInput.addEventListener('input', () => {
-      updateDetectCount();
-      if (!hasCurrentAnalysis()) renderDetectResults([]);
-      if (detectProgress) detectProgress.textContent = 'Pulsa «Analizar texto» cuando termines de escribir o pegar el mensaje.';
-    });
-  }
-  if (detectKeyInput) {
-    detectKeyInput.addEventListener('input', () => {
-      if (!hasCurrentAnalysis()) renderDetectResults([]);
-    });
-  }
-  if (detectRunBtn) detectRunBtn.addEventListener('click', () => {
-    runDetect();
-    focusDetectResults();
-  });
-  if (detectClearBtn) {
-    detectClearBtn.addEventListener('click', () => {
-      detectInput.value = '';
-      detectKeyInput.value = '';
-      lastAnalyzedSignature = '';
-      updateDetectCount();
-      renderDetectResults([]);
-      detectInput.focus();
-    });
-  }
-  if (detectResults) {
-    detectResults.addEventListener('click', (e) => {
-      const copyBtnEl = e.target.closest('[data-detect-copy]');
-      if (copyBtnEl) {
-        copyDetectResult(Number(copyBtnEl.getAttribute('data-detect-copy')));
-        return;
-      }
-      const openBtnEl = e.target.closest('[data-detect-open]');
-      if (openBtnEl) {
-        openDetectCandidate(Number(openBtnEl.getAttribute('data-detect-open')));
-      }
-    });
-  }
-
-  if (methodsGrid) {
-    methodsGrid.addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-use-method]');
-      if (!btn) return;
-      const key = btn.getAttribute('data-use-method');
-      if (key) openMethodFromGuide(key);
-    });
-  }
-
-  // Keyboard shortcut: Ctrl/Cmd + Enter to focus result; Ctrl/Cmd + Shift+C to copy
-  document.addEventListener('keydown', (e) => {
-    const modKey = e.ctrlKey || e.metaKey;
-    if (modKey && e.shiftKey && (e.key === 'C' || e.key === 'c')) {
-      e.preventDefault();
-      copyOutput();
-    }
-  });
 
   // -----------------------------
-  // Global visit counter (anonymous hit, no text or personal data sent)
+  // Visit counter
   // -----------------------------
   const VISIT_API = 'https://countapi.mileshilliard.com/api/v1';
   const VISIT_KEY = 'criptotexto-hugo-asensio-macia';
   const VISIT_LOCAL_FLAG = 'criptotexto_last_visit';
   const VISIT_COOLDOWN_MS = 30 * 60 * 1000;
-
   async function updateVisitCounter() {
     const el = document.getElementById('visitCounter');
     const num = document.getElementById('visitCount');
     const label = document.getElementById('visitLabel');
     if (!el || !num) return;
-    // Count one visit per browser every 30 minutes so refreshes don't inflate the total.
     let shouldHit = true;
-    try {
-      const last = Number(localStorage.getItem(VISIT_LOCAL_FLAG) || 0);
-      shouldHit = !last || (Date.now() - last) > VISIT_COOLDOWN_MS;
-    } catch (e) {}
-
+    try { const last = Number(localStorage.getItem(VISIT_LOCAL_FLAG) || 0); shouldHit = !last || (Date.now() - last) > VISIT_COOLDOWN_MS; } catch (e) {}
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 4500);
     try {
-      const res = await fetch(VISIT_API + '/' + (shouldHit ? 'hit' : 'get') + '/' + VISIT_KEY, {
-        cache: 'no-store',
-        signal: controller.signal
-      });
+      const res = await fetch(VISIT_API + '/' + (shouldHit ? 'hit' : 'get') + '/' + VISIT_KEY, { cache: 'no-store', signal: controller.signal });
       clearTimeout(timer);
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const data = await res.json();
-      if (typeof data.value !== 'number') throw new Error('Respuesta no válida');
+      if (typeof data.value !== 'number') throw new Error('bad');
       num.textContent = data.value.toLocaleString('es-ES');
       if (label) label.textContent = pluralize(data.value, 'visita', 'visitas');
       el.hidden = false;
-      if (shouldHit) {
-        try { localStorage.setItem(VISIT_LOCAL_FLAG, String(Date.now())); } catch (e) {}
-      }
-    } catch (e) {
-      clearTimeout(timer);
-      el.hidden = true;
-    }
+      if (shouldHit) { try { localStorage.setItem(VISIT_LOCAL_FLAG, String(Date.now())); } catch (e) {} }
+    } catch (e) { clearTimeout(timer); el.hidden = true; }
   }
 
   // -----------------------------
   // Init
   // -----------------------------
   function init() {
-    // Default example to make the page feel alive
-    inputText.value = 'Hola, este es un mensaje secreto.';
+    loadTheme();
+    loadSettings();
+    loadFromURL();
     updateMethodUI();
-    runTransform();
-    updateCounts();
+    if (!inputText.value) inputText.value = 'Hola, este es un mensaje secreto.';
     renderMethodsPage();
-    updateDetectCount();
-    renderDetectResults([]);
+    updateCounts();
+    renderDetectResults([], { analyzed: false });
+    runTransform();
     showView('tool', { scroll: false });
+    bindEvents();
+    // refresh counts on load for empty detect
+    if (detectCount) detectCount.textContent = countChars(detectInput ? detectInput.value : '') + ' ' + pluralize(countChars(detectInput ? detectInput.value : ''), 'carácter', 'caracteres');
     updateVisitCounter();
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
-  } else {
-    init();
-  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
 })();
+
 
   </script>
 </body>
